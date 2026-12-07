@@ -3,12 +3,12 @@
 .signature-brand .signature-mark{width:46px;height:46px;display:block;flex:0 0 46px;border-radius:13px;box-shadow:0 3px 9px #4932a526}
 .signature-copy{display:flex;flex-direction:column;gap:5px;min-width:0}
 .signature-name{display:inline-flex;align-items:baseline;position:relative;white-space:nowrap;font-size:clamp(27px,2.7vw,34px);font-weight:820;letter-spacing:-.075em;line-height:1.08}
-.signature-sutar{color:var(--st-violet)}
-.signature-tech{color:var(--st-teal);font-weight:760}
-.signature-spark{color:var(--st-gold);font-size:12px;align-self:flex-start;line-height:1.2;letter-spacing:0;margin:0 0 0 5px}
-.signature-sub{display:block;color:var(--st-sub);font-size:9px;font-weight:760;letter-spacing:.27em;line-height:1.2}
+.signature-brand .signature-sutar{color:var(--st-violet)}
+.signature-brand .signature-tech{color:var(--st-teal);font-weight:760}
+.signature-brand .signature-spark{color:var(--st-gold);font-size:12px;align-self:flex-start;line-height:1.2;letter-spacing:0;margin:0 0 0 5px}
+.signature-brand .signature-sub{display:block;color:var(--st-sub);font-size:9px;font-weight:760;letter-spacing:.27em;line-height:1.2}
 html[data-theme=dark] .signature-brand,.signature-dark .signature-brand{--st-violet:#d1c3ff;--st-teal:#81e6d1;--st-sub:#b9c8df;--st-gold:#ffd18a}
-@supports ((background-clip:text) or (-webkit-background-clip:text)){.signature-sutar{background-image:linear-gradient(105deg,#372581,#6942bc);background-clip:text;-webkit-background-clip:text;color:transparent}.signature-tech{background-image:linear-gradient(105deg,#086353,#087e79);background-clip:text;-webkit-background-clip:text;color:transparent}html[data-theme=dark] .signature-sutar,.signature-dark .signature-sutar{background-image:linear-gradient(105deg,#e3daff,#bda9ff)}html[data-theme=dark] .signature-tech,.signature-dark .signature-tech{background-image:linear-gradient(105deg,#b0f5e7,#65ddc9)}}
+@supports ((background-clip:text) or (-webkit-background-clip:text)){.signature-brand .signature-sutar{background-image:linear-gradient(105deg,#372581,#6942bc);background-clip:text;-webkit-background-clip:text;color:transparent}.signature-brand .signature-tech{background-image:linear-gradient(105deg,#086353,#087e79);background-clip:text;-webkit-background-clip:text;color:transparent}html[data-theme=dark] .signature-brand .signature-sutar,.signature-dark .signature-brand .signature-sutar{background-image:linear-gradient(105deg,#e3daff,#bda9ff)}html[data-theme=dark] .signature-brand .signature-tech,.signature-dark .signature-brand .signature-tech{background-image:linear-gradient(105deg,#b0f5e7,#65ddc9)}}
 .signature-brand:focus-visible{outline:3px solid #c27c21;outline-offset:5px;border-radius:7px}
-@media(max-width:720px){.signature-brand .signature-mark{width:40px;height:40px;flex-basis:40px;border-radius:11px}.signature-name{font-size:29px}.signature-sub{font-size:8px}.signature-copy{gap:4px}}
-@media(forced-colors:active){.signature-sutar,.signature-tech{background:none!important;color:LinkText!important}.signature-spark,.signature-sub{color:LinkText!important}}
+@media(max-width:720px){.signature-brand .signature-mark{width:40px;height:40px;flex-basis:40px;border-radius:11px}.signature-name{font-size:29px}.signature-brand .signature-sub{font-size:8px}.signature-copy{gap:4px}}
+@media(forced-colors:active){.signature-brand .signature-sutar,.signature-brand .signature-tech{background:none!important;color:LinkText!important}.signature-brand .signature-spark,.signature-brand .signature-sub{color:LinkText!important}}
