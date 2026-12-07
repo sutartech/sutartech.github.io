@@ -5,14 +5,19 @@
 
   // Apps Script sends no CORS headers for application/json, so POST as
   // text/plain — the script still parses the body and no preflight happens.
+  async function request(url, options) {
+    var controller = new AbortController(), timer = setTimeout(function(){controller.abort();}, 25000);
+    try { var res = await fetch(url, Object.assign({}, options || {}, {signal:controller.signal})); if (!res.ok) throw new Error('Server returned HTTP ' + res.status); return await res.json(); }
+    catch(e) { if (e.name === 'AbortError') throw new Error('Request timed out. Check the connection before retrying.'); throw e; }
+    finally { clearTimeout(timer); }
+  }
   async function call(action, body) {
     var payload = Object.assign({ action: action, token: token() }, body || {});
-    var res = await fetch(URL_EXEC, {
+    var data = await request(URL_EXEC, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(payload)
     });
-    var data = await res.json();
     if (!data.ok) throw new Error(data.error || 'Request failed');
     return data;
   }
@@ -37,7 +42,7 @@
 
   // Public read: GET, no token, served from the script's 5-minute cache.
   async function publicPage(slug) {
-    var res = await fetch(URL_EXEC + '?slug=' + encodeURIComponent(slug));
+    var data = await request(URL_EXEC + '?slug=' + encodeURIComponent(slug), {cache:'no-store'});
     var data = await res.json();
     if (!data.ok) throw new Error(data.error || 'Page not found');
     return data.page;
