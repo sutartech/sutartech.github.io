@@ -61,7 +61,7 @@
 </head>
 <body>
 
-<nav aria-label="SutarTech navigation" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 24px;background:#10213a;color:#fff"><a href="/in/" style="color:#fff;font-weight:700">SutarTech Innovations</a><a href="/in/" style="color:#dbeafe">Public showcase ↗</a></nav><div id="app"></div>
+<nav aria-label="SutarTech navigation" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 24px;background:#10213a;color:#fff"><a href="/in/" style="color:#fff;font-weight:700">SutarTech Innovations</a><div style="display:flex;flex-wrap:wrap;gap:16px"><a href="/workspace/" style="color:#fff;font-weight:600">My workspace</a><a href="/in/" style="color:#dbeafe">Public showcase ↗</a></div></nav><div id="app"></div>
 <div id="toast"><span class="dot" style="background:#7FD3A0"></span><span id="toastMsg"></span></div>
 <div id="pal"><div class="box">
   <input id="palQ" class="in" placeholder="Search members, tabs, actions…" style="border:none;border-bottom:1px solid #EFE7DA;border-radius:0;padding:16px 18px;font-size:15px;background:transparent">
@@ -380,6 +380,7 @@ function ownerHtml() {
   +   stat(m.reduce(function (a, x) { return a + x.pages; }, 0), 'Live pages')
   +   stat(m.reduce(function (a, x) { return a + x.channels; }, 0), 'Channels linked')
   + '</div>'
+  + '<div class="card" style="padding:18px;margin-bottom:16px"><h3 style="font-size:21px;margin-bottom:7px">Public innovations catalogue</h3><p style="font-size:13px;margin:0 0 12px">Use the dedicated public catalogue to publish approved project links only.</p><a class="btn" href="/admin/">Manage public catalogue</a></div>'
   + '<div class="card" style="overflow:hidden">'
   +   '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid #EFE7DA">'
   +     '<span style="font-size:14px;font-weight:600">Members</span>'
