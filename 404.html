@@ -50,11 +50,13 @@ var parts = location.pathname.replace(/^\/+|\/+$/g, '').split('/');
 var SLUG = (parts[0] || '').toLowerCase();
 if (parts.length === 1 && /^(in|admin|workspace|sarada|samar|mytrip)$/i.test(parts[0])) { var canonical = SLUG === 'mytrip' ? 'MyTrip' : SLUG; if (location.pathname !== '/' + canonical + '/') location.replace('/' + canonical + '/' + location.search + location.hash); }
 var PATH = parts.slice(1).join('/');
+var publicSub=['about','help','labs','privacy','status','updates'];
+if(SLUG==='in' && parts.length===2 && publicSub.indexOf(parts[1].toLowerCase())>=0){var route='/in/'+parts[1].toLowerCase()+'/';if(location.pathname!==route)location.replace(route+location.search+location.hash);}
 var root = document.getElementById('root');
 
 function notFound(msg) {
   root.innerHTML = '<div class="msg"><h1>Page not found</h1><p>' + ST.esc(msg)
-    + '</p><p style="margin-top:22px"><a href="/">All member pages</a></p></div>';
+    + '</p><p style="margin-top:22px"><a href="/">SutarTech homepage</a></p></div>';
   root.setAttribute('aria-busy', 'false');
 }
 
@@ -81,8 +83,8 @@ function paint(page) {
   root.setAttribute('aria-busy', 'false');
 }
 
-if (!SLUG) {
-  notFound('No member was named in the address.');
+if (!SLUG || /^(admin|workspace|assets|tests|in|mytrip)$/.test(SLUG)) {
+  notFound('This address does not match a public page.');
 } else {
   var KEY = 'pg_' + SLUG;
   try { localStorage.removeItem(KEY); } catch (e) {}
