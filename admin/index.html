@@ -60,6 +60,7 @@
 
 /* V4 unified login */
 .login-shell{display:grid;grid-template-columns:1.1fr 1fr;min-height:calc(100vh - 55px);background:#f5f7fb}.login-story{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:clamp(30px,7vw,100px);background:#13233c;color:#fff}.login-mark{display:grid;place-items:center;width:52px;height:52px;border-radius:13px;background:#2563eb;color:white;font-size:22px;font-weight:800}.login-kicker{font-size:11px!important;letter-spacing:.14em;font-weight:750;color:#52637a}.login-story .login-kicker{color:#a9c8f7;margin-top:28px}.login-story h1{font-family:system-ui,sans-serif;font-size:clamp(34px,5vw,64px);font-weight:750;line-height:1.08;letter-spacing:-.05em;max-width:550px}.login-story p:not(.login-kicker){color:#dbeafe;max-width:420px;font-size:17px;line-height:1.6}.login-story a{color:#dbeafe;text-decoration:underline}.login-panel{align-self:center;width:min(100%,470px);padding:32px;justify-self:center;color:#14233b}.login-panel h2{font-family:system-ui,sans-serif;font-size:32px;font-weight:750;letter-spacing:-.04em}.login-panel>p{color:#52637a;line-height:1.6}.login-panel form{background:#fff;border:1px solid #dce3ed;border-radius:16px;padding:24px;margin-top:24px}.login-panel .lab{color:#334155;margin-top:14px}.login-panel .lab:first-child{margin-top:0}.login-panel .in{border-color:#cbd5e1;background:#fff;min-height:44px}.pw-wrap{display:flex;gap:8px;align-items:stretch}.pw-wrap .in{min-width:0}.login-panel #loginBtn{background:#1854b6;border-color:#1854b6;width:100%;margin-top:20px;min-height:44px}.login-panel #loginErr{margin-top:12px;color:#991b1b;background:#fef2f2;padding:10px;border-radius:8px}.login-help{font-size:13px}.login-panel :focus-visible,.login-story :focus-visible{outline:3px solid #d97706;outline-offset:3px}@media(max-width:760px){.login-shell{grid-template-columns:1fr;min-height:0}.login-story{padding:24px}.login-story h1{font-size:32px}.login-story .login-kicker{margin-top:15px}.login-story p:not(.login-kicker){font-size:14px}.login-panel{padding:22px 16px}.login-panel form{padding:18px}}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -114,6 +115,7 @@ function render() {
   else if (S.view === 'owner') app.innerHTML = ownerHtml();
   else app.innerHTML = dashHtml();
   if (S.view === 'dash') { paintPreview(); paintChip(); }
+  if (S.view === 'owner') filterMembers();
 }
 
 function loginHtml() { return "<div class=\"login-shell\"><div class=\"login-story\"><div class=\"login-mark\">ST</div><p class=\"login-kicker\">SUTARTECH INNOVATIONS</p><h1>One place for your digital world.</h1><p>Launch your applications, organise your workspace and share selected creations.</p><a href=\"/in/\">Explore public creations ↗</a></div><div class=\"login-panel\"><p class=\"login-kicker\">MEMBER ACCESS</p><h2>Welcome back</h2><p>Sign in with your existing member account.</p><form id=\"loginForm\"><label class=\"lab\" for=\"uid\">User ID</label><input class=\"in\" id=\"uid\" required autocomplete=\"username\" autocapitalize=\"off\" placeholder=\"Your user ID\"><label class=\"lab\" for=\"pw\">Password</label><div class=\"pw-wrap\"><input class=\"in\" id=\"pw\" required type=\"password\" autocomplete=\"current-password\" placeholder=\"Your password\"><button class=\"btn\" id=\"showPw\" type=\"button\" aria-pressed=\"false\">Show</button></div><div id=\"loginErr\" role=\"alert\" style=\"display:none\"></div><button class=\"btn p\" id=\"loginBtn\" type=\"submit\">Sign in</button></form><p class=\"login-help\">Forgot your password? Contact the owner to reset it.</p><p class=\"login-help\">Public creations are available without signing in.</p></div></div>"; }
@@ -247,6 +249,7 @@ function panelHtml() {
     +   '<div><h2 style="font-size:25px;margin-bottom:3px">Links</h2>'
     +   '<p style="margin:0;font-size:13.5px;color:#6B6157">Reorder with the arrows. Taps counted for the last 30 days.</p></div>'
     +   '<button class="btn p" data-act="addLink">Add link</button></div>'
+    + (S.editing === 'innovations' ? '<div class="card" style="padding:14px;margin-bottom:12px;font-size:13px;line-height:1.6"><strong>Public catalogue:</strong> Use <code>Category | Product name | Description</code> as the label. The first published link is featured. Only add approved public URLs. Publish to update the showcase.</div>' : '')
     + '<div style="display:flex;flex-direction:column;gap:9px">'
     + p.links.map(function (l, i) {
         var ar = function (on) { return 'width:22px;height:18px;font-size:10px;line-height:1;display:flex;align-items:center;justify-content:center;border:1px solid #E8DFD1;border-radius:6px;background:#FFFDFA;cursor:' + (on ? 'pointer' : 'default') + ';color:' + (on ? '#5C544B' : '#CFC4B4'); };
@@ -345,30 +348,32 @@ function ownerHtml() {
       + '<div style="font-size:12px;color:#5C544B;margin-top:6px">' + l + '</div></div>';
   };
   return ''
-  + '<div style="padding:32px 24px 56px;max-width:1080px;margin:0 auto" class="panel">'
+  + '<div style="padding:22px 20px 40px;max-width:1260px;margin:0 auto" class="panel">'
   + '<div style="display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;margin-bottom:24px">'
-  +   '<div><h2 style="font-size:27px;margin-bottom:3px">Owner console</h2>'
+  +   '<div><h2 style="font-size:27px;margin-bottom:3px">SutarTech Control Centre</h2>'
   +   '<p style="margin:0;font-size:13.5px;color:#6B6157">' + m.length + ' member ' + (m.length === 1 ? 'page' : 'pages') + ' under one repo.</p></div>'
   +   '<div style="display:flex;gap:9px"><button class="btn" data-act="mine">My page</button>'
   +   '<button class="btn q" data-act="logout">Sign out</button></div></div>'
-  + '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:26px">'
+  + '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:14px">'
   +   stat(m.length, 'Members')
   +   stat(m.reduce(function (a, x) { return a + x.visits; }, 0), 'Visits, 30 days')
   +   stat(m.reduce(function (a, x) { return a + x.pages; }, 0), 'Live pages')
   +   stat(m.reduce(function (a, x) { return a + x.channels; }, 0), 'Channels linked')
   + '</div>'
   + '<div class="card" style="padding:18px;margin-bottom:16px"><h3 style="font-size:21px;margin-bottom:7px">Public innovations catalogue</h3><p style="font-size:13px;line-height:1.6;margin:0 0 12px">Publish only approved public project links in the dedicated innovations member page. Never add private dashboard URLs here.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="/in/" target="_blank" rel="noopener">View public showcase</a>'
-  + (m.some(function(u){return u.slug === 'innovations';}) ? '<button class="btn p" data-act="openMember" data-slug="innovations">Manage public projects</button>' : '<button class="btn p" data-act="prepareShowcase">Set up catalogue</button>') + '</div></div>'
+  + (m.some(function(u){return u.slug === 'innovations';}) ? '<button class="btn p" data-act="openCatalogue">Manage public projects</button>' : '<button class="btn p" data-act="prepareShowcase">Set up catalogue</button>') + '</div></div>'
+  + '<div class="card" style="padding:14px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center"><a class="btn p" href="/workspace/">Open application workspace</a><a class="btn" href="/in/updates/">Release history</a><a class="btn" href="https://github.com/sutartech/sutartech.github.io/actions" target="_blank" rel="noopener noreferrer">System checks</a></div>'
   + '<div class="card" style="overflow:hidden">'
   +   '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid #EFE7DA">'
   +     '<span style="font-size:14px;font-weight:600">Members</span>'
   +     '<span style="font-family:\'JetBrains Mono\',monospace;font-size:11px;color:#5C544B">users sheet</span></div>'
+  + '<div style="padding:12px 18px;display:flex;gap:8px;flex-wrap:wrap"><input class="in" id="memberSearch" aria-label="Search members" placeholder="Search name or user ID…" style="flex:1 1 180px;width:auto"><select class="in" id="memberStatus" aria-label="Filter members by status" style="width:auto"><option value="">All statuses</option><option value="active">Active</option><option value="invited">Invited</option><option value="paused">Paused</option></select></div><div id="memberResult" role="status" style="padding:0 18px 8px;font-size:12px;color:#52637a"></div>'
   +   m.map(function (u) {
         var sp = u.status === 'active' ? 'background:#E7F2EA;color:#1F5638'
                : u.status === 'invited' ? 'background:#F0E9F9;color:#3A2580' : 'background:#F3ECE1;color:#5C544B';
-        return '<div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:14px 18px;border-bottom:1px solid #EFE7DA">'
+        return '<div class="member-entry" data-search="' + esc([u.name,u.userId,u.slug].join(' ').toLowerCase()) + '" data-status="' + esc(u.status) + '" style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:14px 18px;border-bottom:1px solid #EFE7DA">'
         + '<div style="flex:1 1 170px;min-width:150px"><div style="font-size:13.5px;font-weight:600">' + esc(u.name || u.userId) + '</div>'
-        +   '<a href="/' + esc(u.slug) + '/" target="_blank" style="font-family:\'JetBrains Mono\',monospace;font-size:11px">/' + esc(u.slug) + '</a></div>'
+        +   '<a href="/' + esc(u.slug) + '/" target="_blank" rel="noopener noreferrer" style="font-family:\'JetBrains Mono\',monospace;font-size:11px">/' + esc(u.slug) + '</a></div>'
         + '<div style="flex:1 1 130px;min-width:110px">'
         +   '<div style="height:6px;border-radius:999px;background:#F0E9F9;overflow:hidden">'
         +     '<div style="height:100%;width:' + Math.round((u.visits / maxV) * 100) + '%;background:#5B3FB8"></div></div>'
@@ -382,7 +387,7 @@ function ownerHtml() {
   + '</div>'
   + '<div class="card" style="padding:20px;margin-top:16px;max-width:460px">'
   +   '<div style="font-size:14px;font-weight:600;margin-bottom:4px">Invite a member</div>'
-  +   '<div style="font-size:12.5px;line-height:1.55;color:#5C544B;margin-bottom:16px">Creates the users row and a Home page. Then add the folder <code>/slug/index.html</code> to the repo.</div>'
+  +   '<div style="font-size:12.5px;line-height:1.55;color:#5C544B;margin-bottom:16px">Creates the member account and home page. Public member routes use the existing fallback.</div>'
   +   '<div style="display:flex;flex-direction:column;gap:12px">'
   +     '<div><label class="lab">Name</label><input class="in" id="invName" placeholder="Meera Sutar"></div>'
   +     '<div><label class="lab">Slug / user id</label><input class="in mono" id="invSlug" placeholder="meera"></div>'
@@ -462,6 +467,7 @@ var ACT = {
   delChan: function (b) { S.page.channels.splice(+b.dataset.i, 1); S.dirty++; S.publish = 'draft'; repaintPanel(); paintChip(); },
   setTheme: function (b) { S.page.profile.theme = b.dataset.k; S.dirty++; S.publish = 'draft'; repaintPanel(); paintChip(); },
   setShape: function (b) { S.page.profile.shape = b.dataset.k; S.dirty++; S.publish = 'draft'; repaintPanel(); paintChip(); },
+  openCatalogue: function () { openMember('innovations', 'links'); },
   openMember: function (b) { openMember(b.dataset.slug); },
   setStatus: function (b) {
     API.call('setStatus', { userId: b.dataset.uid, status: b.dataset.s })
@@ -510,20 +516,22 @@ function publish() {
   });
 }
 
-function openMember(slug) {
+function openMember(slug, tab) {
+  if (S.dirty && !confirm('Discard unpublished changes?')) return;
   var own = slug === S.me.slug;
   var req = own ? API.call('getPage', {}) : API.call('adminPage', { slug: slug });
   toast('Loading /' + slug + '…');
   req.then(function (d) {
-    S.page = d.page; S.editing = slug; S.tab = 'profile';
+    S.page = d.page; S.editing = slug; S.tab = tab || 'profile';
     S.dirty = 0; S.publish = 'live'; S.view = 'dash';
     render();
   }).catch(function (e) { toast(e.message); });
 }
 
 function loadOwner(silent) {
+  if (!silent && S.dirty && !confirm('Discard unpublished changes?')) return;
   API.call('listMembers', {}).then(function (d) {
-    S.members = d.members; S.view = 'owner';
+    S.members = d.members; S.view = 'owner'; S.dirty = 0;
     if (!silent) render(); else { var o = $('#invOut'), html = o ? o.innerHTML : ''; render(); if (html) { $('#invOut').style.display = 'block'; $('#invOut').innerHTML = html; } }
   }).catch(function (e) { toast(e.message); });
 }
@@ -576,7 +584,10 @@ document.addEventListener('click', function (e) {
   if (b) { e.preventDefault(); (ACT[b.dataset.act] || function () {})(b); }
 });
 
+function filterMembers() { var q = $('#memberSearch'), st = $('#memberStatus'); if (!q || !st) return; var count=0; document.querySelectorAll('.member-entry').forEach(function(row){var show=(!st.value || row.dataset.status===st.value) && row.dataset.search.includes(q.value.trim().toLowerCase()); row.hidden=!show; if(show)count++;}); $('#memberResult').textContent=count+' matching members'; }
+document.addEventListener('change', function(e){if(e.target.id==='memberStatus')filterMembers();});
 document.addEventListener('input', function (e) {
+  if(e.target.id==='memberSearch') { filterMembers(); return; }
   var el = e.target;
   if (el.id === 'palQ') { S.palIdx = 0; return paintPal(); }
   if (!el.dataset.bind) return;
@@ -629,8 +640,7 @@ addEventListener('beforeunload', function (e) {
   S.me = me; S.editing = me.slug;
   API.call('getPage', {}).then(function (d) {
     S.page = d.page; S.view = 'dash';
-    if (me.role === 'owner') API.call('listMembers', {}).then(function (r) { S.members = r.members; });
-    render();
+    if (me.role === 'owner') { API.call('listMembers', {}).then(function (r) { S.members = r.members; S.view = 'owner'; render(); }).catch(function () { render(); toast('Owner console unavailable'); }); } else render();
   }).catch(function () { API.logout(); render(); });
 })();
 </script>
