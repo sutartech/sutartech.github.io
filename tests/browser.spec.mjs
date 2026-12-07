@@ -35,3 +35,5 @@ test('public showcase remains compact on mobile',async({page})=>{
  const heading=await page.getByRole('heading',{name:'Explore our creations'}).boundingBox();
  expect(heading.y).toBeLessThan(750);
 });
+
+test('public homepage and help navigation',async({page})=>{await page.goto(base+'/');await expect(page.getByRole('heading',{level:1})).toContainText('Simple innovations');await page.getByRole('link',{name:'Sign in',exact:true}).click();await expect(page.getByRole('heading',{name:'Welcome back'})).toBeVisible();await page.goto(base+'/in/help/');await expect(page.getByRole('heading',{name:'Help centre'})).toBeVisible();});

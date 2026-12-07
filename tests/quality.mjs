@@ -22,7 +22,8 @@ for(const path of walk(root)){
  assert(existsSync(target),path+' missing local target '+url);links++;
  }
 }
-for(const p of ['index.html','admin/index.html','workspace/index.html'])assert(/name=["']robots["'][^>]*noindex/.test(readFileSync(join(root,p),'utf8')),p+' must not be indexed');
+for(const p of ['admin/index.html','workspace/index.html'])assert(/name=["']robots["'][^>]*noindex/.test(readFileSync(join(root,p),'utf8')),p+' must not be indexed');
+assert(!/name=["']robots["'][^>]*noindex/.test(readFileSync(join(root,'index.html'),'utf8')),'Public homepage must be indexable');
 const publicCode=readFileSync(join(root,'in/index.html'),'utf8');
 assert(publicCode.includes("API.publicPage('innovations')"),'Public catalogue must use dedicated public account');
 assert(!publicCode.includes('API.call('),'Public showcase must not call authenticated methods');

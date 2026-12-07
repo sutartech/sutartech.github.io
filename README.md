@@ -155,3 +155,8 @@ bank-grade. Keep nothing confidential in the sheet.
 ## V5 — compact management
 
 Owners open the Control Centre by default after verified session restoration. Member search and status filtering are local to the returned authorised member list. Manage public projects opens the dedicated member's Links editor. The showcase header is compact; no private links are automatically published. API requests have a 25-second client timeout; a timed-out write may have completed on the server, so verify before retrying.
+
+
+## V6 — master programme foundation
+
+The root route is now the public homepage. Existing member login and owner console remain at /admin/; use /workspace/ for the private launcher. No existing member data was migrated. Public information pages are namespaced beneath /in/ to avoid collisions with member slugs. The browser workflow uses Ubuntu 24.04 because Playwright 1.51.1 failed to install Chromium on ubuntu26.04-x64. The public status page links to actual reports rather than presenting invented availability metrics. Backend code and shared registry remain unchanged. This release is one increment of the 200-upgrade programme, not completion of all 200 items.
