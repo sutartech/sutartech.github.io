@@ -48,7 +48,7 @@
 
 var parts = location.pathname.replace(/^\/+|\/+$/g, '').split('/');
 var SLUG = (parts[0] || '').toLowerCase();
-if (parts.length === 1 && /^(in|admin|sarada|samar|mytrip)$/i.test(parts[0])) { var canonical = SLUG === 'mytrip' ? 'MyTrip' : SLUG; if (location.pathname !== '/' + canonical + '/') location.replace('/' + canonical + '/' + location.search + location.hash); }
+if (parts.length === 1 && /^(in|admin|workspace|sarada|samar|mytrip)$/i.test(parts[0])) { var canonical = SLUG === 'mytrip' ? 'MyTrip' : SLUG; if (location.pathname !== '/' + canonical + '/') location.replace('/' + canonical + '/' + location.search + location.hash); }
 var PATH = parts.slice(1).join('/');
 var root = document.getElementById('root');
 
