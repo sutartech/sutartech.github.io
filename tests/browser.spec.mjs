@@ -1,0 +1,28 @@
+import { test, expect } from '@playwright/test';
+const base='http://127.0.0.1:4173';
+test.beforeEach(async({page})=>{
+ await page.route('https://script.google.com/**',route=>route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({ok:true,page:{links:[{label:'Travel | Sample project | Example description',url:'https://example.com/'}]}})}));
+});
+test('public catalogue search and product details',async({page})=>{
+ await page.goto(base+'/in/');
+ await expect(page.getByRole('heading',{name:'Sample project',exact:true}).last()).toBeVisible();
+ await page.getByRole('button',{name:'Details',exact:true}).click();
+ await expect(page.getByRole('dialog')).toBeVisible();
+ await expect(page.getByRole('dialog')).toContainText('Example description');
+ await page.getByRole('button',{name:'Close',exact:true}).click();
+ await page.getByRole('searchbox').fill('no matching app');
+ await expect(page.getByRole('status')).toContainText('No matching');
+});
+test('mobile layout and login visibility',async({page})=>{
+ await page.setViewportSize({width:360,height:800});
+ await page.goto(base+'/admin/');
+ await expect(page.getByRole('heading',{name:'Welcome back'})).toBeVisible();
+ await page.locator('#showPw').click();
+ await expect(page.locator('#pw')).toHaveAttribute('type','text');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+});
+test('signed-out workspace gate',async({page})=>{
+ await page.goto(base+'/workspace/');
+ await expect(page.getByRole('link',{name:'Sign in to continue'})).toBeVisible();
+ await expect(page.locator('#workspace')).toBeHidden();
+});
