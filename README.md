@@ -150,3 +150,8 @@ bank-grade. Keep nothing confidential in the sheet.
 - Public release history: `/in/updates/`.
 - Chromium smoke tests use a synthetic catalogue response, not live credentials. Daily public-route checks verify HTTP availability, not the backend or individual dashboard security.
 - Product screenshot galleries and a central cloud registry still require approved screenshots and reviewed backend code respectively.
+
+
+## V5 — compact management
+
+Owners open the Control Centre by default after verified session restoration. Member search and status filtering are local to the returned authorised member list. Manage public projects opens the dedicated member's Links editor. The showcase header is compact; no private links are automatically published. API requests have a 25-second client timeout; a timed-out write may have completed on the server, so verify before retrying.
