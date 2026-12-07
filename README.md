@@ -132,3 +132,11 @@ bank-grade. Keep nothing confidential in the sheet.
 - The workspace registry is browser-local, encrypted with AES-GCM and a PBKDF2-derived key. It is not a server-side application registry or a single sign-on system. The linked applications must enforce their own authorisation. Do not store credentials, sensitive records or access tokens in URLs. Clearing browser data removes the local vault; keep encrypted backups. No passphrase recovery is available. Restoring a backup requires its original passphrase and replaces the local vault only after decryption succeeds.
 - `/in/`: public showcase. The owner creates the dedicated `innovations` account through the owner console, then publishes explicitly approved links in that member's Links section. Use a label such as `Travel | MyTrip` to assign a category; ordinary labels are shown under Other. Link order is featured order. Never publish private application URLs or confidential metadata here.
 - The existing Apps Script deployment is unchanged. Shared server-side registry, granular visibility and permissions, cross-device synchronisation, and full authentication hardening require a separately reviewed backend update.
+
+
+## V3 — product presentation and quality
+
+- Public showcase: use a published link label of `Category | Product name | Short description` (the description is optional). The first valid published link is featured. Details appear in a keyboard-accessible dialog. Old labels and category-only labels remain supported.
+- Workspace: compact/comfortable density, duplicate an application (opens an unsaved copy for review), reset filters, larger touch targets.
+- Quality: `node tests/quality.mjs` checks syntax, local references, document metadata and selected public/private separation invariants. The GitHub Actions workflow runs on pushes, pull requests and manual dispatch. These static checks are not a browser or penetration test.
+- Backend limitation: the live Apps Script source is not tracked in this repository. Review the actual deployed `Code.gs` before implementing shared registry permissions, cross-device sync, Google authentication or server-side backups.
