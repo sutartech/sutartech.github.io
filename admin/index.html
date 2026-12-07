@@ -61,7 +61,7 @@
 /* V4 unified login */
 .login-shell{display:grid;grid-template-columns:1.1fr 1fr;min-height:calc(100vh - 55px);background:#f5f7fb}.login-story{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:clamp(30px,7vw,100px);background:#13233c;color:#fff}.login-mark{display:grid;place-items:center;width:52px;height:52px;border-radius:13px;background:#2563eb;color:white;font-size:22px;font-weight:800}.login-kicker{font-size:11px!important;letter-spacing:.14em;font-weight:750;color:#52637a}.login-story .login-kicker{color:#a9c8f7;margin-top:28px}.login-story h1{font-family:system-ui,sans-serif;font-size:clamp(34px,5vw,64px);font-weight:750;line-height:1.08;letter-spacing:-.05em;max-width:550px}.login-story p:not(.login-kicker){color:#dbeafe;max-width:420px;font-size:17px;line-height:1.6}.login-story a{color:#dbeafe;text-decoration:underline}.login-panel{align-self:center;width:min(100%,470px);padding:32px;justify-self:center;color:#14233b}.login-panel h2{font-family:system-ui,sans-serif;font-size:32px;font-weight:750;letter-spacing:-.04em}.login-panel>p{color:#52637a;line-height:1.6}.login-panel form{background:#fff;border:1px solid #dce3ed;border-radius:16px;padding:24px;margin-top:24px}.login-panel .lab{color:#334155;margin-top:14px}.login-panel .lab:first-child{margin-top:0}.login-panel .in{border-color:#cbd5e1;background:#fff;min-height:44px}.pw-wrap{display:flex;gap:8px;align-items:stretch}.pw-wrap .in{min-width:0}.login-panel #loginBtn{background:#1854b6;border-color:#1854b6;width:100%;margin-top:20px;min-height:44px}.login-panel #loginErr{margin-top:12px;color:#991b1b;background:#fef2f2;padding:10px;border-radius:8px}.login-help{font-size:13px}.login-panel :focus-visible,.login-story :focus-visible{outline:3px solid #d97706;outline-offset:3px}@media(max-width:760px){.login-shell{grid-template-columns:1fr;min-height:0}.login-story{padding:24px}.login-story h1{font-size:32px}.login-story .login-kicker{margin-top:15px}.login-story p:not(.login-kicker){font-size:14px}.login-panel{padding:22px 16px}.login-panel form{padding:18px}}
 [hidden]{display:none!important}
-</style>
+.product-editor-fields{display:grid;grid-template-columns:1fr 1.3fr;gap:8px}.product-editor-fields label{font-size:11px;font-weight:650;color:#52637a}.product-editor-fields input{display:block;width:100%;margin-top:4px}.product-description{grid-column:1/-1}.featured-label{font-size:11px;font-weight:700;color:#167b69}@media(max-width:500px){.product-editor-fields{grid-template-columns:1fr}} </style>
 <link rel="stylesheet" href="/assets/premium.css"><link rel="icon" href="/in/icon.svg" type="image/svg+xml"></head>
 <body>
 
@@ -107,6 +107,8 @@ function set(path, val) {
   paintChip();
 }
 function slugify(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9-]/g, ''); }
+function productParts(raw) { var a=String(raw||'').split(' | '); return a.length===1 ? ['General',a[0],''] : [a.shift(),a.shift(),a.join(' | ')]; }
+function productFields(l,i){ var p=productParts(l.label); return '<div class="product-editor-fields"><label>Category<input class="in sm" data-product="category" data-index="'+i+'" value="'+esc(p[0])+'" maxlength="60"></label><label>Product name<input class="in sm" data-product="name" data-index="'+i+'" value="'+esc(p[1])+'" maxlength="100"></label><label class="product-description">Short description<input class="in sm" data-product="description" data-index="'+i+'" value="'+esc(p[2])+'" maxlength="300"></label></div>'; }
 function isOwnerEditingOther() { return S.me.role === 'owner' && S.editing !== S.me.slug; }
 
 /* ------------------------------------------------------------- rendering */
@@ -249,7 +251,7 @@ function panelHtml() {
     +   '<div><h2 style="font-size:25px;margin-bottom:3px">Links</h2>'
     +   '<p style="margin:0;font-size:13.5px;color:#6B6157">Reorder with the arrows. Taps counted for the last 30 days.</p></div>'
     +   '<button class="btn p" data-act="addLink">Add link</button></div>'
-    + (S.editing === 'innovations' ? '<div class="card" style="padding:14px;margin-bottom:12px;font-size:13px;line-height:1.6"><strong>Public catalogue:</strong> Use <code>Category | Product name | Description</code> as the label. The first published link is featured. Only add approved public URLs. Publish to update the showcase.</div>' : '')
+    + (S.editing === 'innovations' ? '<div class="card" style="padding:14px;margin-bottom:12px;font-size:13px;line-height:1.6"><strong>Public catalogue:</strong> Complete the category, product name and short description. Use Make featured to move a product to the first position. Only add approved public URLs. Publish to update the showcase.</div>' : '')
     + '<div style="display:flex;flex-direction:column;gap:9px">'
     + p.links.map(function (l, i) {
         var ar = function (on) { return 'width:22px;height:18px;font-size:10px;line-height:1;display:flex;align-items:center;justify-content:center;border:1px solid #E8DFD1;border-radius:6px;background:#FFFDFA;cursor:' + (on ? 'pointer' : 'default') + ';color:' + (on ? '#5C544B' : '#CFC4B4'); };
@@ -258,11 +260,12 @@ function panelHtml() {
         +   '<button data-act="moveLink" data-i="' + i + '" data-d="-1" style="' + ar(i > 0) + '">↑</button>'
         +   '<button data-act="moveLink" data-i="' + i + '" data-d="1" style="' + ar(i < p.links.length - 1) + '">↓</button></div>'
         + '<div style="flex:1 1 240px;min-width:200px;display:flex;flex-direction:column;gap:7px">'
-        +   '<input class="in sm" data-bind="links.' + i + '.label" value="' + esc(l.label || '') + '" placeholder="Label" style="font-weight:500">'
-        +   '<input class="in sm mono" data-bind="links.' + i + '.url" value="' + esc(l.url || '') + '" placeholder="https://"></div>'
+        +   (S.editing === 'innovations' ? productFields(l,i) : '<input class="in sm" data-bind="links.' + i + '.label" value="' + esc(l.label || '') + '" placeholder="Label" aria-label="Link label" style="font-weight:500">')
+        +   '<input class="in sm mono" data-bind="links.' + i + '.url" value="' + esc(l.url || '') + '" placeholder="https://" aria-label="Public or member link URL"></div>'
         + '<div style="display:flex;align-items:center;gap:12px;flex-shrink:0">'
         +   '<div style="text-align:right"><div style="font-family:\'JetBrains Mono\',monospace;font-size:14px;font-weight:500">' + (l.taps || 0) + '</div>'
         +   '<div style="font-size:10.5px;color:#6B6157">taps</div></div>'
+        +   (S.editing === 'innovations' ? (i===0 ? '<span class="featured-label">Featured</span>' : '<button class="btn xs" data-act="featureLink" data-i="'+i+'">Make featured</button>') : '')
         +   '<button class="btn xs" data-act="delLink" data-i="' + i + '">Remove</button></div>'
         + '</div>';
       }).join('')
@@ -426,7 +429,7 @@ function repaintPanel() { var el = $('#panel'); if (el) el.innerHTML = panelHtml
 
 /* ----------------------------------------------------------------- actions */
 var ACT = {
-  logout: function () { API.logout(); S.view = 'login'; S.page = null; S.me = null; S.members = []; S.editing = null; S.dirty = 0; closePal(); render(); },
+  logout: function () { if(S.dirty&&!confirm('Sign out and discard unpublished changes?'))return; ++memberRequest; API.logout(); S.view = 'login'; S.page = null; S.me = null; S.members = []; S.editing = null; S.dirty = 0; closePal(); render(); },
   pal: openPal,
   copy: function () {
     var url = 'https://sutartech.github.io/' + S.editing + '/';
@@ -450,8 +453,9 @@ var ACT = {
     toast('“' + pg.title + '” ' + (pg.live ? 'will go live on publish' : 'unpublished'));
   },
   delPage: function (b) { S.page.pages.splice(+b.dataset.i, 1); S.dirty++; S.publish = 'draft'; repaintPanel(); paintChip(); },
-  addLink: function () { S.page.links.push({ label: 'New link', url: 'https://', taps: 0 }); S.dirty++; S.publish = 'draft'; repaintPanel(); paintChip(); },
+  addLink: function () { S.page.links.push({ label: S.editing === 'innovations' ? 'General | New product' : 'New link', url: 'https://', taps: 0 }); S.dirty++; S.publish = 'draft'; repaintPanel(); paintChip(); },
   delLink: function (b) { S.page.links.splice(+b.dataset.i, 1); S.dirty++; S.publish = 'draft'; repaintPanel(); paintChip(); },
+  featureLink: function (b) { if(S.editing !== 'innovations')return; var i=+b.dataset.i;if(i>0&&i<S.page.links.length){S.page.links.unshift(S.page.links.splice(i,1)[0]);S.dirty++;S.publish='draft';repaintPanel();paintChip();} },
   moveLink: function (b) {
     var i = +b.dataset.i, d = +b.dataset.d, L = S.page.links;
     if (i + d < 0 || i + d >= L.length) return;
@@ -478,6 +482,7 @@ var ACT = {
   invite: function () {
     var name = $('#invName').value.trim(), slug = slugify($('#invSlug').value || name.split(' ')[0]);
     if (!slug) return toast('Enter a slug');
+    if (/^(admin|workspace|in|assets|tests|mytrip|login|products|robots|sitemap)$/.test(slug)) return toast('That address is reserved. Choose another slug.');
     API.call('invite', { name: name, slug: slug }).then(function (d) {
       var out = $('#invOut');
       out.style.display = 'block';
@@ -497,8 +502,9 @@ var ACT = {
 };
 
 function publish() {
-  if (S.publish === 'deploying') return;
-  S.publish = 'deploying'; paintChip();
+  if (!S.me || !S.page || S.view !== 'dash' || S.publish === 'deploying') return;
+  if(S.editing==='innovations'){var invalid=S.page.links.some(function(l){try{var u=new URL(l.url),p=productParts(l.label);return !p[1].trim()||u.protocol!=='https:'||!!u.username||!!u.password;}catch(e){return true;}});if(invalid)return toast('Complete every product name and valid HTTPS URL before publishing.');if(!confirm('Publish this public catalogue? Every product name, description and link will be visible to visitors. Verify that no private information is included.'))return;}
+  S.publish = 'deploying'; paintChip(); var publishedSlug=S.editing, publishedPage=S.page, publishedToken=API.token(), publishedDirty=S.dirty;
   var patch = {
     profile: S.page.profile,
     pages: S.page.pages.map(function (p) { return { path: p.path, title: p.title, live: p.live, body: p.body || '' }; }),
@@ -507,21 +513,28 @@ function publish() {
   };
   var action = isOwnerEditingOther() ? 'adminSave' : 'savePage';
   API.call(action, { slug: S.editing, patch: patch }).then(function (d) {
+    if(API.token()!==publishedToken || S.editing!==publishedSlug || S.page!==publishedPage || S.view!=='dash')return;
+    if(S.dirty!==publishedDirty){S.publish='draft';paintChip();toast('Earlier changes published. Newer edits remain unpublished.');return;}
     S.page = d.page; S.dirty = 0; S.publish = 'live';
     try { localStorage.removeItem('pg_' + S.editing); } catch (e) {}
     repaintPanel(); paintChip();
     toast('Published to /' + S.editing);
   }).catch(function (e) {
+    if(API.token()!==publishedToken||S.editing!==publishedSlug||S.page!==publishedPage)return;
     S.publish = 'draft'; paintChip(); toast(e.message);
   });
 }
 
+var memberRequest=0;
 function openMember(slug, tab) {
+  if (!S.me || S.publish==='deploying') return toast('Wait for publishing to finish.');
   if (S.dirty && !confirm('Discard unpublished changes?')) return;
+  var requestToken=API.token(), requestSeq=++memberRequest;
   var own = slug === S.me.slug;
   var req = own ? API.call('getPage', {}) : API.call('adminPage', { slug: slug });
   toast('Loading /' + slug + '…');
   req.then(function (d) {
+    if(!S.me||API.token()!==requestToken||requestSeq!==memberRequest)return;
     S.page = d.page; S.editing = slug; S.tab = tab || 'profile';
     S.dirty = 0; S.publish = 'live'; S.view = 'dash';
     render();
@@ -529,8 +542,11 @@ function openMember(slug, tab) {
 }
 
 function loadOwner(silent) {
+  if(!S.me||S.me.role!=='owner'||S.publish==='deploying')return;
+  var ownerToken=API.token();++memberRequest;
   if (!silent && S.dirty && !confirm('Discard unpublished changes?')) return;
   API.call('listMembers', {}).then(function (d) {
+    if(!S.me||API.token()!==ownerToken)return;
     S.members = d.members; S.view = 'owner'; S.dirty = 0;
     if (!silent) render(); else { var o = $('#invOut'), html = o ? o.innerHTML : ''; render(); if (html) { $('#invOut').style.display = 'block'; $('#invOut').innerHTML = html; } }
   }).catch(function (e) { toast(e.message); });
@@ -590,6 +606,7 @@ document.addEventListener('input', function (e) {
   if(e.target.id==='memberSearch') { filterMembers(); return; }
   var el = e.target;
   if (el.id === 'palQ') { S.palIdx = 0; return paintPal(); }
+  if(el.dataset.product && S.editing==='innovations'){var i=+el.dataset.index,p=productParts(S.page.links[i].label),k={category:0,name:1,description:2}[el.dataset.product];p[k]=el.value.replace(/\|/g,' ').trim();set('links.'+i+'.label',p.join(' | '));return;}
   if (!el.dataset.bind) return;
   var v = el.value;
   if (el.dataset.slugify) { v = slugify(v); if (v !== el.value) el.value = v; }
@@ -608,8 +625,7 @@ document.addEventListener('submit', function (e) {
     S.me = d.me; S.page = d.page; S.editing = d.me.slug;
     if (new URLSearchParams(location.search).get('next') === 'workspace') { location.replace('/workspace/'); return; }
     S.view = 'dash'; S.tab = 'profile'; S.dirty = 0; S.publish = 'live';
-    if (d.me.role === 'owner') API.call('listMembers', {}).then(function (r) { S.members = r.members; });
-    render();
+    if (d.me.role === 'owner') { render(); loadOwner(); } else render();
     toast('Welcome back, ' + (d.me.name || d.me.userId).split(' ')[0]);
   }).catch(function (ex) {
     err.textContent = ex.message; err.style.display = 'block';
