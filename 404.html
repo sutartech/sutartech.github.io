@@ -47,7 +47,8 @@
    copy of sarada/index.html — real folders always win over this fallback. */
 
 var parts = location.pathname.replace(/^\/+|\/+$/g, '').split('/');
-var SLUG = parts[0] || '';
+var SLUG = (parts[0] || '').toLowerCase();
+if (parts.length === 1 && /^(in|admin|sarada|samar|mytrip)$/i.test(parts[0])) { var canonical = SLUG === 'mytrip' ? 'MyTrip' : SLUG; if (location.pathname !== '/' + canonical + '/') location.replace('/' + canonical + '/' + location.search + location.hash); }
 var PATH = parts.slice(1).join('/');
 var root = document.getElementById('root');
 
@@ -84,10 +85,10 @@ if (!SLUG) {
   notFound('No member was named in the address.');
 } else {
   var KEY = 'pg_' + SLUG;
-  try { var c = localStorage.getItem(KEY); if (c) paint(JSON.parse(c)); } catch (e) {}
+  try { localStorage.removeItem(KEY); } catch (e) {}
 
   API.publicPage(SLUG).then(function (page) {
-    localStorage.setItem(KEY, JSON.stringify(page));
+    // Public pages are fetched fresh; never reuse authenticated browser data.
     paint(page);
   }).catch(function () {
     if (root.getAttribute('aria-busy') === 'true') notFound('No member page exists at /' + SLUG + '.');
