@@ -124,3 +124,11 @@ bank-grade. Keep nothing confidential in the sheet.
 - Public reads are cached for 5 minutes, so a published change can take that
   long to appear for visitors. Publishing clears the cache for that slug, so
   usually it's instant.
+
+
+## SutarTech One — workspace and public catalogue (V2)
+
+- `/workspace/`: sign in through the existing member console, then open My workspace in the same tab. Create a unique vault passphrase (12+ characters). Add application links, categories, descriptions and favourites. Search, sort, archive, restore and export an encrypted backup.
+- The workspace registry is browser-local, encrypted with AES-GCM and a PBKDF2-derived key. It is not a server-side application registry or a single sign-on system. The linked applications must enforce their own authorisation. Do not store credentials, sensitive records or access tokens in URLs. Clearing browser data removes the local vault; keep encrypted backups. No passphrase recovery is available. Restoring a backup requires its original passphrase and replaces the local vault only after decryption succeeds.
+- `/in/`: public showcase. The owner creates the dedicated `innovations` account through the owner console, then publishes explicitly approved links in that member's Links section. Use a label such as `Travel | MyTrip` to assign a category; ordinary labels are shown under Other. Link order is featured order. Never publish private application URLs or confidential metadata here.
+- The existing Apps Script deployment is unchanged. Shared server-side registry, granular visibility and permissions, cross-device synchronisation, and full authentication hardening require a separately reviewed backend update.
