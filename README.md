@@ -140,3 +140,13 @@ bank-grade. Keep nothing confidential in the sheet.
 - Workspace: compact/comfortable density, duplicate an application (opens an unsaved copy for review), reset filters, larger touch targets.
 - Quality: `node tests/quality.mjs` checks syntax, local references, document metadata and selected public/private separation invariants. The GitHub Actions workflow runs on pushes, pull requests and manual dispatch. These static checks are not a browser or penetration test.
 - Backend limitation: the live Apps Script source is not tracked in this repository. Review the actual deployed `Code.gs` before implementing shared registry permissions, cross-device sync, Google authentication or server-side backups.
+
+
+## V4 — navigation, installation and quality
+
+- Unified root and member-console sign-in layout; workspace sign-in returns to `/workspace/`.
+- Workspace sidebar can be hidden and restored; preference is stored locally.
+- Public showcase supports a web app manifest and a scoped service worker. Only the static offline message is cached; no authentication or catalogue responses are cached. Installation depends on browser support.
+- Public release history: `/in/updates/`.
+- Chromium smoke tests use a synthetic catalogue response, not live credentials. Daily public-route checks verify HTTP availability, not the backend or individual dashboard security.
+- Product screenshot galleries and a central cloud registry still require approved screenshots and reviewed backend code respectively.
