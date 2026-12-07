@@ -1,0 +1,18 @@
+{
+  "id": "/in/",
+  "name": "SutarTech Innovations",
+  "short_name": "SutarTech",
+  "start_url": "/in/",
+  "scope": "/in/",
+  "display": "standalone",
+  "background_color": "#f5f7fb",
+  "theme_color": "#13233c",
+  "icons": [
+    {
+      "src": "/in/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
