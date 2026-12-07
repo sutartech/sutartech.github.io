@@ -12,3 +12,22 @@ html[data-theme=dark] .signature-brand,.signature-dark .signature-brand{--st-vio
 .signature-brand:focus-visible{outline:3px solid #c27c21;outline-offset:5px;border-radius:7px}
 @media(max-width:720px){.signature-brand .signature-mark{width:40px;height:40px;flex-basis:40px;border-radius:11px}.signature-name{font-size:29px}.signature-brand .signature-sub{font-size:8px}.signature-copy{gap:4px}}
 @media(forced-colors:active){.signature-brand .signature-sutar,.signature-brand .signature-tech{background:none!important;color:LinkText!important}.signature-brand .signature-spark,.signature-brand .signature-sub{color:LinkText!important}}
+
+/* Signature palette in the hero, sign-in and workspace. */
+.premium-home .hero,.premium-catalogue .hero,.premium-login .login-story{background:radial-gradient(ellipse at 86% 12%,#4932a566 0%,transparent 48%),radial-gradient(ellipse at 12% 100%,#08756842 0%,transparent 54%),#101a35}
+.premium-home .hero h1 em,.premium-catalogue .hero h1 em,.premium-login h1 em{color:#a5eadc}
+.premium-home .hero .hero-dot,.premium-catalogue .hero .hero-dot,.premium-login .hero-dot{background:#ffd18a;box-shadow:0 0 10px #ffd18a66}
+.premium-home .art-window{background:linear-gradient(145deg,#343362,#192c48 75%);border-color:#a7a0d566}
+.premium-home .art-grid a>span{background:#b2a5ff20;color:#d7cdff}
+.premium-home .art-grid a:nth-child(even)>span{background:#6fdacb20;color:#9ee5d7}
+.premium-home .feature-card:first-child .feature-icon{background:#efe9ff;color:#4932a5}
+.premium-home .feature-card:nth-child(2) .feature-icon{background:#dff6ef;color:#087568}
+.premium-home .feature-card:nth-child(3) .feature-icon{background:#fff2d9;color:#8b4c00}
+.premium-home .footer .signature-brand{margin-bottom:8px}.premium-home .footer .signature-name{font-size:25px}.premium-home .footer .signature-mark{width:36px;height:36px;flex-basis:36px}.premium-home .footer .signature-sub{font-size:8px}
+.premium-login .login-identity .signature-name{font-size:34px}.premium-login .login-identity .signature-sub{font-size:10px;letter-spacing:.24em;margin:0}
+.premium-login .login-panel #loginBtn{background:#4932a5;border-color:#4932a5;box-shadow:0 6px 16px #4932a526}.premium-login .login-panel #loginBtn:hover{background:#392581}
+.premium-login .login-panel .in:focus{border-color:#4932a5;box-shadow:0 0 0 3px #e9e2ff}.premium-login .login-bottom a{color:#4932a5}
+.premium-login .login-art{background:linear-gradient(145deg,#343362,#192c48 75%)}.premium-login .login-panel-foot span{color:#a35c0b}
+.workspace-identity .signature-name{font-size:27px}.workspace-identity .signature-sub{font-size:9px;letter-spacing:.13em}
+.workspace-identity .signature-mark{width:40px;height:40px;flex-basis:40px}
+@media(max-width:720px){.premium-login .login-identity .signature-name{font-size:29px}.premium-home .footer .signature-brand{flex-basis:auto}.workspace-identity .signature-name{font-size:26px}}
