@@ -43,7 +43,6 @@
   // Public read: GET, no token, served from the script's 5-minute cache.
   async function publicPage(slug) {
     var data = await request(URL_EXEC + '?slug=' + encodeURIComponent(slug), {cache:'no-store'});
-    var data = await res.json();
     if (!data.ok) throw new Error(data.error || 'Page not found');
     return data.page;
   }
