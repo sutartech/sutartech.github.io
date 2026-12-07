@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dashboard — Sutar Tech</title>
+<title>Workspace — SutarTech Innovations</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -61,7 +61,7 @@
 </head>
 <body>
 
-<div id="app"></div>
+<nav aria-label="SutarTech navigation" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 24px;background:#10213a;color:#fff"><a href="/in/" style="color:#fff;font-weight:700">SutarTech Innovations</a><a href="/in/" style="color:#dbeafe">Public showcase ↗</a></nav><div id="app"></div>
 <div id="toast"><span class="dot" style="background:#7FD3A0"></span><span id="toastMsg"></span></div>
 <div id="pal"><div class="box">
   <input id="palQ" class="in" placeholder="Search members, tabs, actions…" style="border:none;border-bottom:1px solid #EFE7DA;border-radius:0;padding:16px 18px;font-size:15px;background:transparent">
@@ -71,8 +71,8 @@
   </div>
 </div></div>
 
-<script src="../assets/api.js"></script>
-<script src="../assets/common.js"></script>
+<script src="/assets/api.js"></script>
+<script src="/assets/common.js"></script>
 <script>
 var esc = ST.esc;
 var S = {
@@ -438,7 +438,7 @@ function repaintPanel() { var el = $('#panel'); if (el) el.innerHTML = panelHtml
 
 /* ----------------------------------------------------------------- actions */
 var ACT = {
-  logout: function () { API.logout(); S.view = 'login'; S.page = null; render(); },
+  logout: function () { API.logout(); S.view = 'login'; S.page = null; S.me = null; S.members = []; S.editing = null; S.dirty = 0; closePal(); render(); },
   pal: openPal,
   copy: function () {
     var url = 'https://sutartech.github.io/' + S.editing + '/';
@@ -518,7 +518,7 @@ function publish() {
   var action = isOwnerEditingOther() ? 'adminSave' : 'savePage';
   API.call(action, { slug: S.editing, patch: patch }).then(function (d) {
     S.page = d.page; S.dirty = 0; S.publish = 'live';
-    localStorage.setItem('pg_' + S.editing, JSON.stringify(d.page));
+    try { localStorage.removeItem('pg_' + S.editing); } catch (e) {}
     repaintPanel(); paintChip();
     toast('Published to /' + S.editing);
   }).catch(function (e) {
@@ -574,7 +574,7 @@ function paintPal() {
   }).join('');
 }
 function openPal() {
-  if (!S.me) return;
+  if (!S.me || S.view === 'login') return;
   $('#pal').classList.add('show');
   $('#palQ').value = ''; S.palIdx = 0; paintPal(); $('#palQ').focus();
 }
