@@ -3,3 +3,5 @@
 html.compact .shell{padding-top:16px}html.compact .intro{margin-bottom:12px}html.compact .stats{gap:8px;margin-bottom:12px}html.compact .stats div{padding:10px 14px}html.compact .stats strong{font-size:24px}html.compact .layout,html.compact .cards{gap:8px}html.compact .appcard{padding:10px 12px;gap:6px}html.compact .appcard .mark{width:32px;height:32px}html.compact .side,html.compact .content{padding:12px}@media(pointer:coarse){.actions button,.actions a{min-height:44px;display:inline-flex;align-items:center}button,.btn{min-height:44px}}
 
 .intro-actions{display:flex;gap:8px;flex-wrap:wrap}.layout.wide{grid-template-columns:minmax(0,1fr)}
+
+#cloudStatus{overflow-wrap:anywhere}#cloudGate,#cancelRestore{margin-top:10px}

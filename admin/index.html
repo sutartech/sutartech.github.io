@@ -489,9 +489,9 @@ var ACT = {
   },
   pwform: function () {
     var oldPw = prompt('Current password'); if (!oldPw) return;
-    var newPw = prompt('New password (6+ characters)'); if (!newPw) return;
+    var newPw = prompt('New password (12+ characters)'); if (!newPw) return;
     API.call('changePw', { oldPw: oldPw, newPw: newPw })
-      .then(function () { toast('Password changed'); })
+      .then(function () { ACT.logout(); toast('Password changed. Sign in again.'); })
       .catch(function (e) { toast(e.message); });
   }
 };

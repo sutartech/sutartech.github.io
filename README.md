@@ -160,3 +160,8 @@ Owners open the Control Centre by default after verified session restoration. Me
 ## V6 — master programme foundation
 
 The root route is now the public homepage. Existing member login and owner console remain at /admin/; use /workspace/ for the private launcher. No existing member data was migrated. Public information pages are namespaced beneath /in/ to avoid collisions with member slugs. The browser workflow uses Ubuntu 24.04 because Playwright 1.51.1 failed to install Chromium on ubuntu26.04-x64. The public status page links to actual reports rather than presenting invented availability metrics. Backend code and shared registry remain unchanged. This release is one increment of the 200-upgrade programme, not completion of all 200 items.
+
+
+## V7 — optional encrypted cloud transfer
+
+The replacement Apps Script backend is supplied separately to the owner (not committed to the public repository). Replace the existing Code.gs, run UPGRADE_V7, and deploy a new version at the existing web app URL. Existing authentication properties and sheet ID must be retained. Rotate previously exposed/default account passwords. Sign in again after deployment. Cloud controls use vaultMeta, vaultGet and vaultPut; old backends continue to support local mode. Only encrypted vault envelopes are stored in a new tab in the existing spreadsheet. Restore verifies the original passphrase before replacing local data. Upload requires the last known cloud revision to match; different versions require explicit restore. This is manual cloud backup and transfer, not live multi-user collaboration or SSO. Never use public member-page links for private application credentials.

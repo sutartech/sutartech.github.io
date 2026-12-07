@@ -37,3 +37,5 @@ test('public showcase remains compact on mobile',async({page})=>{
 });
 
 test('public homepage and help navigation',async({page})=>{await page.goto(base+'/');await expect(page.getByRole('heading',{level:1})).toContainText('Simple innovations');await page.getByRole('link',{name:'Sign in',exact:true}).click();await expect(page.getByRole('heading',{name:'Welcome back'})).toBeVisible();await page.goto(base+'/in/help/');await expect(page.getByRole('heading',{name:'Help centre'})).toBeVisible();});
+
+test('cloud controls do not expose vault to signed-out visitors',async({page})=>{await page.goto(base+'/workspace/');await expect(page.locator('#cloudUpload')).toBeHidden();await expect(page.locator('#cloudGate')).toBeHidden();});
