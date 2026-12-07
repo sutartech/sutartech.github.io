@@ -51,11 +51,11 @@
   }
 
   // 1. instant paint from the last known copy
-  try { var c = localStorage.getItem(KEY); if (c) paint(JSON.parse(c)); } catch (e) {}
+  try { localStorage.removeItem(KEY); } catch (e) {}
 
   // 2. then the fresh copy
   API.publicPage(SLUG).then(function (page) {
-    localStorage.setItem(KEY, JSON.stringify(page));
+    // Public pages are fetched fresh; never reuse authenticated browser data.
     paint(page);
   }).catch(function (err) {
     if (root.getAttribute('aria-busy') === 'true') {
