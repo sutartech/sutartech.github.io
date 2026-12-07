@@ -26,3 +26,12 @@ test('signed-out workspace gate',async({page})=>{
  await expect(page.getByRole('link',{name:'Sign in to continue'})).toBeVisible();
  await expect(page.locator('#workspace')).toBeHidden();
 });
+
+test('public showcase remains compact on mobile',async({page})=>{
+ await page.setViewportSize({width:360,height:800});
+ await page.goto(base+'/in/');
+ await expect(page.getByRole('heading',{name:'Explore our creations'})).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+ const heading=await page.getByRole('heading',{name:'Explore our creations'}).boundingBox();
+ expect(heading.y).toBeLessThan(750);
+});
