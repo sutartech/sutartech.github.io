@@ -90,3 +90,34 @@ html[data-theme=dark] .premium-home #homeProjects .home-product .eyebrow{color:#
 @media(max-width:1050px){.premium-home .top .nav,.premium-catalogue>header nav{gap:9px}.premium-home .orbit-destinations{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:720px){.premium-home .top nav .mobile-nav-links>a,.premium-catalogue>header nav .mobile-nav-links>a{color:#e7effc}.premium-home .top nav .mobile-nav-links.is-open,.premium-catalogue>header nav .mobile-nav-links.is-open{border-color:#415477}.premium-home .hero .wrap{grid-template-columns:minmax(0,1fr)}.premium-home .hero{padding-block:27px}.premium-home .hero h1{font-size:clamp(32px,8.9vw,44px)}.premium-home .hero .brand-device{display:none}.hero-benefits{gap:12px;margin-top:18px}.hero-benefits>div{flex:1 1 130px}.premium-home .orbit-destinations{padding:9px;gap:8px}.premium-home .orbit-destinations .card{padding:11px}.premium-home .orbit-destinations .card h3{font-size:15px}.premium-home .orbit-destinations .card p{font-size:12px}.premium-home .orbit-destinations .card a{font-size:12px}}
 @media(forced-colors:active){.premium-home .hero h1 em{background:none;-webkit-text-fill-color:CanvasText;color:CanvasText}.signature-dark .signature-brand .signature-sutar,.signature-dark .signature-brand .signature-tech{color:LinkText!important}}
+
+/* V10.1 compact mobile and explicit empty/loading collection states. */
+#homeProjects[aria-busy=false]:empty{display:none;min-height:0}
+.premium-home .home-collection #homeCollectionStatus{margin:6px 0 12px}
+.premium-home .home-collection #homeCollectionStatus:empty{display:none}
+.premium-home .home-placeholder{background:linear-gradient(115deg,var(--surface),var(--bg));position:relative}
+.premium-home .home-placeholder:before,.premium-home .home-placeholder:after{content:"";display:block;border-radius:6px;background:var(--line);margin:15px;height:12px;width:55%}
+.premium-home .home-placeholder:after{width:30%}
+@media(max-width:720px){
+.premium-home .top .nav,.premium-catalogue>header nav{gap:7px;min-height:0;padding-block:9px!important}
+.premium-home .top .signature-mark,.premium-catalogue>header .signature-mark{width:36px;height:36px;flex-basis:36px}
+.premium-home .top .signature-name,.premium-catalogue>header .signature-name{font-size:28px;line-height:1}
+.premium-home .top .signature-copy,.premium-catalogue>header .signature-copy{gap:4px}
+.premium-home .top nav>.btn,.premium-catalogue>header nav>.btn{min-height:40px;min-width:0;flex:1 1 0;justify-content:center;text-align:center;font-size:12px;padding:8px 6px;white-space:nowrap}
+.premium-home .hero{padding-block:20px 22px}
+.premium-home .hero h1{font-size:clamp(30px,8.2vw,42px);margin:9px 0 10px}
+.premium-home .hero p{font-size:15px;line-height:1.5;margin:8px 0 12px}
+.premium-home .hero .links{margin-top:10px;gap:7px}
+.premium-home .hero .links .btn{padding:9px 12px;min-height:40px}
+.premium-home .hero-benefits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:15px 0 0}
+.premium-home .hero-benefits>div{gap:5px;align-items:center;flex-direction:column;text-align:center}
+.premium-home .hero-benefits>div svg{width:21px;height:21px}
+.premium-home .hero-benefits strong{font-size:11px;line-height:1.35}
+.premium-home .hero-benefits small{display:none}
+.premium-home .hero-note{margin-top:12px;line-height:1.4}
+.premium-home .home-collection .sectionhead{margin-bottom:8px;gap:5px}
+.premium-home .home-collection{padding-block:15px}
+.premium-home .home-collection #homeCollectionTitle{font-size:24px}
+.premium-home #homeProjects[aria-busy=true],.premium-home #homeProjects .home-placeholder{min-height:96px}
+.premium-home #homeProjects[aria-busy=false]{min-height:0}
+}

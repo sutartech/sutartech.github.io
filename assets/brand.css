@@ -8,7 +8,7 @@
 .signature-brand .signature-spark{color:var(--st-gold);font-size:12px;align-self:flex-start;line-height:1.2;letter-spacing:0;margin:0 0 0 5px}
 .signature-brand .signature-sub{display:block;color:var(--st-sub);font-size:9px;font-weight:760;letter-spacing:.27em;line-height:1.2}
 html[data-theme=dark] .signature-brand,.signature-dark .signature-brand{--st-violet:#d1c3ff;--st-teal:#81e6d1;--st-sub:#b9c8df;--st-gold:#ffd18a}
-@supports ((background-clip:text) or (-webkit-background-clip:text)){.signature-brand .signature-sutar{background-image:linear-gradient(105deg,#372581,#6942bc);background-clip:text;-webkit-background-clip:text;color:transparent}.signature-brand .signature-tech{background-image:linear-gradient(105deg,#086353,#087e79);background-clip:text;-webkit-background-clip:text;color:transparent}html[data-theme=dark] .signature-brand .signature-sutar,.signature-dark .signature-brand .signature-sutar{background-image:linear-gradient(105deg,#e3daff,#bda9ff)}html[data-theme=dark] .signature-brand .signature-tech,.signature-dark .signature-brand .signature-tech{background-image:linear-gradient(105deg,#b0f5e7,#65ddc9)}}
+
 .signature-brand:focus-visible{outline:3px solid #c27c21;outline-offset:5px;border-radius:7px}
 @media(max-width:720px){.signature-brand .signature-mark{width:40px;height:40px;flex-basis:40px;border-radius:11px}.signature-name{font-size:29px}.signature-brand .signature-sub{font-size:8px}.signature-copy{gap:4px}}
 @media(forced-colors:active){.signature-brand .signature-sutar,.signature-brand .signature-tech{background:none!important;color:LinkText!important}.signature-brand .signature-spark,.signature-brand .signature-sub{color:LinkText!important}}
@@ -54,3 +54,12 @@ html[data-theme=dark] .signature-brand,.signature-dark .signature-brand{--st-vio
 .premium-login .login-story,.premium-catalogue .hero{background:radial-gradient(ellipse at 84% 15%,#234f7970,transparent 50%),radial-gradient(ellipse at 5% 100%,#5529a08c,transparent 58%),#0a172d}
 .premium-login .login-panel #loginBtn{background:#5234b5;border-color:#5234b5}
 .console-signature-nav,.workspace-identity{color:#f5f7ff}
+
+/* V10.1: solid, high-contrast wordmark. No text-clipping gradients or background rectangles. */
+.signature-brand .signature-name,.signature-brand .signature-sutar,.signature-brand .signature-tech{background:transparent!important;background-image:none!important;background-clip:border-box!important;-webkit-background-clip:border-box!important;-webkit-text-fill-color:currentColor!important}
+.signature-brand .signature-sutar{color:var(--st-violet)}
+.signature-brand .signature-tech{color:var(--st-teal)}
+html[data-theme=dark] .signature-dark .signature-brand,.signature-dark .signature-brand{--st-violet:#f5f7ff;--st-teal:#4ee4e6;--st-sub:#d6e4f5;--st-gold:#ffd16b}
+.signature-dark .signature-brand .signature-sutar{color:#f5f7ff}
+.signature-dark .signature-brand .signature-tech{color:#4ee4e6}
+@media(forced-colors:active){.signature-brand .signature-sutar,.signature-brand .signature-tech{color:LinkText!important;-webkit-text-fill-color:LinkText!important}}
