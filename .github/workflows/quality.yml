@@ -55,3 +55,24 @@ jobs:
           path: quality-artifacts/
           retention-days: 7
           if-no-files-found: warn
+  performance-lab:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false @playwright/test@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/st-perf-http.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          npx playwright test tests/performance.spec.mjs --workers=1 --reporter=line
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: performance-lab
+          path: performance-artifacts/
+          retention-days: 14
+          if-no-files-found: warn

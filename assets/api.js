@@ -12,7 +12,7 @@
     finally { clearTimeout(timer); }
   }
   async function call(action, body) {
-    var payload = Object.assign({ action: action, token: token() }, body || {});
+    var payload = Object.assign({}, body || {}, { action: action, token: action === 'login' ? '' : token() });
     var data = await request(URL_EXEC, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },

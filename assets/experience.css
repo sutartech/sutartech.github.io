@@ -18,3 +18,5 @@ html[data-theme=dark] .premium-catalogue #products .sectionhead .eyebrow{color:#
 .premium-home .home-assurance a{font-weight:650;text-decoration:underline}
 .premium-home .feature-card a,.home-product a{ text-decoration:underline;text-underline-offset:3px }
 @media(max-width:720px){.premium-home .hero .wrap{grid-template-columns:1fr}.premium-home .hero{padding-block:25px}.premium-home .hero h1{font-size:clamp(32px,8vw,44px);margin:10px 0 12px}.premium-home .hero p{font-size:15px}.premium-home .hero-art{display:none}.premium-home .hero-note{margin-top:12px}.premium-home .home-assurance{padding:12px 0}}
+
+.detail-media{padding:14px 0!important;border-top:1px solid var(--line)}.detail-media h3{font-size:16px;margin:0 0 10px}.product-screenshots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px}.product-screenshots a{display:block;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--paper)}.product-screenshots img{display:block;width:100%;height:auto;object-fit:contain}.product-screenshots a:focus-visible{outline-offset:3px}
