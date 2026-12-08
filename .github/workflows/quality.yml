@@ -33,3 +33,25 @@ jobs:
           python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/st-http.log 2>&1 &
           for i in {1..20}; do curl -fsS http://127.0.0.1:4173/in/ >/dev/null && break; sleep 1; done
           npx playwright test tests/browser.spec.mjs --reporter=line
+  visual-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false @playwright/test@1.51.1 axe-core@4.10.3
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/st-visual-http.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          npx playwright test tests/visual.spec.mjs --workers=2 --reporter=line
+      - name: Upload screenshots and accessibility findings
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-accessibility-baseline
+          path: quality-artifacts/
+          retention-days: 7
+          if-no-files-found: warn
