@@ -253,8 +253,8 @@ function panelHtml() {
     + '<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:18px">'
     +   '<div><h2 style="font-size:25px;margin-bottom:3px">Links</h2>'
     +   '<p style="margin:0;font-size:13.5px;color:#6B6157">Reorder with the arrows. Taps counted for the last 30 days.</p></div>'
-    +   '<button class="btn p" data-act="addLink">Add link</button>' + (S.editing==='innovations'?'<button class="btn" data-act="addNotice">Add public announcement</button>':'') + '</div>'
-    + (S.editing === 'innovations' ? '<div class="card" style="padding:14px;margin-bottom:12px;font-size:13px;line-height:1.6"><strong>Public catalogue:</strong> Complete the category, product name and short description. Use Make featured to move a product to the first position. To add an announcement use the exact category <strong>Public announcement</strong> and a public HTTPS destination. Announcements are shown separately. Only add approved public URLs. Publish to update the showcase.</div>' : '')
+    +   '<button class="btn p" data-act="addLink">Add link</button>' + (S.editing==='innovations'?'<button class="btn" data-act="addNotice">Add public announcement</button><button class="btn" data-act="addContact">Add public contact</button>':'') + '</div>'
+    + (S.editing === 'innovations' ? '<div class="card" style="padding:14px;margin-bottom:12px;font-size:13px;line-height:1.6"><strong>Public catalogue:</strong> Complete the category, product name and short description. Use Make featured to move a product to the first position. To add an announcement use the exact category <strong>Public announcement</strong> and a public HTTPS destination. Announcements are shown separately. Add public contact to publish an approved HTTPS contact form or business profile in the homepage Contact section. Contact entries are not products. Only add approved public URLs. Publish to update the showcase.</div>' : '')
     + '<div style="display:flex;flex-direction:column;gap:9px">'
     + p.links.map(function (l, i) {
         var ar = function (on) { return 'width:22px;height:18px;font-size:10px;line-height:1;display:flex;align-items:center;justify-content:center;border:1px solid #E8DFD1;border-radius:6px;background:#FFFDFA;cursor:' + (on ? 'pointer' : 'default') + ';color:' + (on ? '#5C544B' : '#CFC4B4'); };
@@ -268,7 +268,7 @@ function panelHtml() {
         + '<div style="display:flex;align-items:center;gap:12px;flex-shrink:0">'
         +   '<div style="text-align:right"><div style="font-family:\'JetBrains Mono\',monospace;font-size:14px;font-weight:500">' + (l.taps || 0) + '</div>'
         +   '<div style="font-size:10.5px;color:#6B6157">taps</div></div>'
-        +   (S.editing === 'innovations' ? (productParts(l.label)[0]==='Public announcement' ? '<span class="featured-label">Announcement</span>' : (i===p.links.findIndex(function(entry){return productParts(entry.label)[0]!=='Public announcement';}) ? '<span class="featured-label">Featured</span>' : '<button class="btn xs" data-act="featureLink" data-i="'+i+'">Make featured</button>')) : '')
+        +   (S.editing === 'innovations' ? (['Public announcement','Public contact'].includes(productParts(l.label)[0]) ? '<span class="featured-label">'+(productParts(l.label)[0]==='Public contact'?'Contact':'Announcement')+'</span>' : (i===p.links.findIndex(function(entry){return !['Public announcement','Public contact'].includes(productParts(entry.label)[0]);}) ? '<span class="featured-label">Featured</span>' : '<button class="btn xs" data-act="featureLink" data-i="'+i+'">Make featured</button>')) : '')
         +   '<button class="btn xs" data-act="delLink" data-i="' + i + '">Remove</button></div>'
         + '</div>';
       }).join('')
@@ -432,6 +432,7 @@ function repaintPanel() { var el = $('#panel'); if (el) el.innerHTML = panelHtml
 
 /* ----------------------------------------------------------------- actions */
 var ACT = {
+  addContact: function(){if(S.editing!=='innovations'||!S.me||S.me.role!=='owner'||!S.page||S.publish==='deploying')return;S.page.links.push({label:'Public contact | Contact us | ',url:'https://',taps:0});S.dirty++;S.publish='draft';repaintPanel();paintChip();},
   mediaStudio: function(){if(!S.me||S.me.role!=='owner'||S.view!=='owner')return;STMediaStudio.open();},
   addNotice: function(){if(S.editing!=='innovations'||!S.page||S.publish==='deploying')return;S.page.links.push({label:'Public announcement | New announcement | ',url:'https://sutartech.github.io/in/updates/',taps:0});S.dirty++;S.publish='draft';repaintPanel();paintChip();},
   previewToggle: function(){var p=$('#prev');if(!p)return;previewOverride=p.hidden;try{localStorage.setItem('st_console_preview',previewOverride?'show':'hide')}catch(e){}applyConsoleLayout();},
