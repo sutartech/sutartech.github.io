@@ -366,7 +366,7 @@ function ownerHtml() {
   +   stat(m.reduce(function (a, x) { return a + x.pages; }, 0), 'Live pages')
   +   stat(m.reduce(function (a, x) { return a + x.channels; }, 0), 'Channels linked')
   + '</div>'
-  + '<div class="card" style="padding:18px;margin-bottom:16px"><h3 style="font-size:21px;margin-bottom:7px">Public innovations catalogue</h3><p style="font-size:13px;line-height:1.6;margin:0 0 12px">Publish only approved public project links in the dedicated innovations member page. Never add private dashboard URLs here.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="/in/" target="_blank" rel="noopener">View public showcase</a>'
+  + '<div class="card" style="padding:18px;margin-bottom:16px"><h3 style="font-size:21px;margin-bottom:7px">Public innovations catalogue</h3><p style="font-size:13px;line-height:1.6;margin:0 0 12px">Publish only approved public project links in the dedicated innovations member page. Never add private dashboard URLs here.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="/in/" target="_blank" rel="noopener">View public showcase</a><button class="btn" data-act="mediaStudio">Prepare product media</button>'
   + (m.some(function(u){return u.slug === 'innovations';}) ? '<button class="btn p" data-act="openCatalogue">Manage public projects</button>' : '<button class="btn p" data-act="prepareShowcase">Set up catalogue</button>') + '</div></div>'
   + '<div class="card" style="padding:14px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center"><a class="btn p" href="/workspace/">Open application workspace</a><a class="btn" href="/in/updates/">Release history</a><a class="btn" href="https://github.com/sutartech/sutartech.github.io/actions" target="_blank" rel="noopener noreferrer">System checks</a></div>'
   + '<div class="card" style="overflow:hidden">'
@@ -432,10 +432,11 @@ function repaintPanel() { var el = $('#panel'); if (el) el.innerHTML = panelHtml
 
 /* ----------------------------------------------------------------- actions */
 var ACT = {
+  mediaStudio: function(){if(!S.me||S.me.role!=='owner'||S.view!=='owner')return;STMediaStudio.open();},
   addNotice: function(){if(S.editing!=='innovations'||!S.page||S.publish==='deploying')return;S.page.links.push({label:'Public announcement | New announcement | ',url:'https://sutartech.github.io/in/updates/',taps:0});S.dirty++;S.publish='draft';repaintPanel();paintChip();},
   previewToggle: function(){var p=$('#prev');if(!p)return;previewOverride=p.hidden;try{localStorage.setItem('st_console_preview',previewOverride?'show':'hide')}catch(e){}applyConsoleLayout();},
   compactToggle: function(){compactConsole=!compactConsole;try{localStorage.setItem('st_console_compact',String(compactConsole))}catch(e){}applyConsoleLayout();},
-  logout: function () { if(S.dirty&&!confirm('Sign out and discard unpublished changes?'))return; ++memberRequest; API.logout(); S.view = 'login'; S.page = null; S.me = null; S.members = []; S.editing = null; S.dirty = 0; closePal(); render(); },
+  logout: function () { STMediaStudio.close(); if(S.dirty&&!confirm('Sign out and discard unpublished changes?'))return; ++memberRequest; API.logout(); S.view = 'login'; S.page = null; S.me = null; S.members = []; S.editing = null; S.dirty = 0; closePal(); render(); },
   pal: openPal,
   copy: function () {
     var url = 'https://sutartech.github.io/' + S.editing + '/';
@@ -666,5 +667,5 @@ addEventListener('beforeunload', function (e) {
   }).catch(function () { API.logout(); render(); });
 })();
 </script>
-</body>
+<script src="/assets/media-studio.js"></script></body>
 </html>
