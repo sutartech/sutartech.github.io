@@ -176,3 +176,5 @@ V8.1: The public catalogue editor has separate category, name and description co
 V8.2: A reusable public signature brand uses a locally hosted ST monogram, violet/teal wordmark, gold accent and responsive accessible styles. No authentication, workspace or backend logic changed.
 
 V8.4: Public catalogue gallery artwork uses category-based decorative monograms, not application screenshots. Users can switch between gallery and list views. Public theme cycles system/light/dark. The member editor has a compact layout and a hide/show live preview control; mobile defaults to hidden preview. Approved screenshots and real interactive demos remain separate publication tasks. No backend changes.
+
+V8.5: Added expandable mobile navigation, category chips and related public products, and a standalone sample workspace demonstration at `/in/demo/`. The demo uses fictional in-memory entries with simulated launches only. No screenshot or private dashboard content was published. Existing public catalogue remains backend-driven.

@@ -50,7 +50,7 @@ var parts = location.pathname.replace(/^\/+|\/+$/g, '').split('/');
 var SLUG = (parts[0] || '').toLowerCase();
 if (parts.length === 1 && /^(in|admin|workspace|sarada|samar|mytrip)$/i.test(parts[0])) { var canonical = SLUG === 'mytrip' ? 'MyTrip' : SLUG; if (location.pathname !== '/' + canonical + '/') location.replace('/' + canonical + '/' + location.search + location.hash); }
 var PATH = parts.slice(1).join('/');
-var publicSub=['about','help','labs','privacy','status','updates'];
+var publicSub=['about','help','labs','privacy','status','updates','demo'];
 if(SLUG==='in' && parts.length===2 && publicSub.indexOf(parts[1].toLowerCase())>=0){var route='/in/'+parts[1].toLowerCase()+'/';if(location.pathname!==route)location.replace(route+location.search+location.hash);}
 var root = document.getElementById('root');
 
