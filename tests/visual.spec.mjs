@@ -30,7 +30,7 @@ for(const [name,route] of routes){
     await page.addScriptTag({path:axePath});
     const audit=await page.evaluate(async()=>{const result=await window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}});return {violations:result.violations.map(v=>({id:v.id,impact:v.impact,description:v.description,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))})),passed:result.passes.length,incomplete:result.incomplete.length}});
     writeFileSync('quality-artifacts/'+key+'.json',JSON.stringify({route,viewport,theme,...audit},null,2));
-    if(audit.violations.length)info.annotations.push({type:'accessibility-baseline',description:audit.violations.length+' rules with findings; see report'});
+    expect(audit.violations, 'Automated accessibility violations; see JSON report').toEqual([]);
    });
   }
  }

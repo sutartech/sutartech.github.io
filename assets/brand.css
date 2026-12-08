@@ -31,3 +31,14 @@ html[data-theme=dark] .signature-brand,.signature-dark .signature-brand{--st-vio
 .workspace-identity .signature-name{font-size:27px}.workspace-identity .signature-sub{font-size:9px;letter-spacing:.13em}
 .workspace-identity .signature-mark{width:40px;height:40px;flex-basis:40px}
 @media(max-width:720px){.premium-login .login-identity .signature-name{font-size:29px}.premium-home .footer .signature-brand{flex-basis:auto}.workspace-identity .signature-name{font-size:26px}}
+
+/* Correct measured contrast failures in the sign-in supporting text. */
+.premium-login .login-panel .login-help,.premium-login .login-panel-foot{color:#4b596f;font-size:13px;line-height:1.55}
+.premium-login .login-panel .login-help{margin:15px 0 20px}
+.premium-login .login-panel-foot{font-size:12px}
+.console-signature-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 24px;background:#101a35;color:#fff}
+.console-signature-nav .signature-name{font-size:25px}.console-signature-nav .signature-mark{width:35px;height:35px;flex-basis:35px}
+.console-signature-nav .signature-sub{font-size:8px;letter-spacing:.18em}
+.console-signature-nav .console-links{display:flex;flex-wrap:wrap;gap:14px;font-size:13px}
+.console-signature-nav .console-links a{color:#dbeafe;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:520px){.console-signature-nav{padding:10px 14px}.console-signature-nav .console-links{gap:10px}.console-signature-nav .signature-name{font-size:23px}}

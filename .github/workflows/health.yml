@@ -14,7 +14,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for path in / /in/ /in/updates/ /in/about/ /in/help/ /in/privacy/ /in/status/ /in/labs/ /admin/ /workspace/; do
+          for path in / /in/ /in/updates/ /in/about/ /in/help/ /in/privacy/ /in/status/ /in/labs/ /in/demo/ /admin/ /workspace/; do
             echo "Checking ${path}"
             curl --fail --silent --show-error --location --retry 2 --max-time 30 "https://sutartech.github.io${path}" -o /dev/null
           done
