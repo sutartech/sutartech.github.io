@@ -42,3 +42,15 @@ html[data-theme=dark] .signature-brand,.signature-dark .signature-brand{--st-vio
 .console-signature-nav .console-links{display:flex;flex-wrap:wrap;gap:14px;font-size:13px}
 .console-signature-nav .console-links a{color:#dbeafe;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:520px){.console-signature-nav{padding:10px 14px}.console-signature-nav .console-links{gap:10px}.console-signature-nav .signature-name{font-size:23px}}
+
+/* V10 Orbit signature: a clear white ST monogram, cyan-violet orbit and gold spark. */
+.signature-brand .signature-mark{border-radius:12px;box-shadow:0 2px 10px #5b51d82b}
+.signature-brand .signature-name{font-weight:820;letter-spacing:-.065em}
+.signature-brand .signature-sub{letter-spacing:.29em}
+.signature-dark .signature-brand{--st-violet:#f5f7ff;--st-teal:#4ee4e6;--st-sub:#d6e4f5;--st-gold:#ffd16b}
+.signature-dark .signature-brand .signature-sutar{background:none;color:#f5f7ff}
+.signature-dark .signature-brand .signature-tech{background:none;color:#4ee4e6}
+.signature-dark .signature-brand .signature-spark{color:#ffd16b}
+.premium-login .login-story,.premium-catalogue .hero{background:radial-gradient(ellipse at 84% 15%,#234f7970,transparent 50%),radial-gradient(ellipse at 5% 100%,#5529a08c,transparent 58%),#0a172d}
+.premium-login .login-panel #loginBtn{background:#5234b5;border-color:#5234b5}
+.console-signature-nav,.workspace-identity{color:#f5f7ff}

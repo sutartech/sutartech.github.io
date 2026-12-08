@@ -6,13 +6,19 @@
   "scope": "/in/",
   "display": "standalone",
   "background_color": "#f5f7fb",
-  "theme_color": "#13233c",
+  "theme_color": "#0a172d",
   "icons": [
     {
       "src": "/in/icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
+    },
+    {
+      "src": "/in/icon-maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
     }
   ]
 }
