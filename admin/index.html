@@ -79,7 +79,11 @@
 <script src="/assets/common.js"></script>
 <script>
 var esc = ST.esc;
-var publicSection='products';
+var publicSection='products',publicSearch='',publicUndo=null;
+function clearPublicTools(){publicSearch='';publicUndo=null;}
+function publicTools(){return '<div class="public-tools"><label for="publicSearch">Find entries</label><div class="public-tools-row"><input id="publicSearch" class="in sm" type="search" placeholder="Search names, descriptions or URLs" value="'+esc(publicSearch)+'"><button class="btn" data-act="clearPublicSearch">Clear</button><button class="btn" data-act="undoPublicRemove" '+(!publicUndo?'disabled':'')+'>Undo removal</button></div><p id="publicResult" role="status" class="public-editor-note"></p></div>';}
+function filterPublicEntries(){var q=$('#publicSearch'),status=$('#publicResult');if(!q||!status||!S.page)return;var words=q.value.trim().toLowerCase().split(/\s+/).filter(Boolean),count=0,total=0;document.querySelectorAll('[data-public-row]').forEach(function(row){var l=S.page.links[+row.dataset.publicRow];if(!l)return;total++;var hay=(l.label+' '+l.url).toLowerCase(),show=words.every(function(w){return hay.includes(w);});row.hidden=!show;if(show)count++;});status.textContent=count+' of '+total+' entries';}
+function publicIssues(){var issues=[],seen=new Set();S.page.links.forEach(function(l,i){var p=productParts(l.label),name=p[1].trim(),kind=publicKind(l);try{var u=new URL(l.url);if(u.protocol!=='https:'||u.username||u.password)throw Error();if(!name)issues.push(publicLabel(kind)+' entry '+(i+1)+': name required');var k=JSON.stringify([kind,name.toLowerCase(),u.href]);if(seen.has(k))issues.push('Duplicate entry: '+(name||'Untitled'));seen.add(k);}catch(e){issues.push(publicLabel(kind)+' entry '+(i+1)+': valid HTTPS address required');}});return issues;}
 function publicKind(l){var c=productParts(l.label)[0].trim();return c==='Public contact'?'contacts':c==='Public announcement'?'notices':'products';}
 function publicLabel(kind){return {products:'Creations',notices:'Announcements',contacts:'Contact'}[kind];}
 function publicTabs(links){return '<div class="public-editor-tabs" role="group" aria-label="Public content sections">'+['products','notices','contacts'].map(function(k){return '<button class="btn" data-act="publicSection" data-kind="'+k+'" aria-pressed="'+String(publicSection===k)+'">'+publicLabel(k)+' <span>'+links.filter(function(l){return publicKind(l)===k;}).length+'</span></button>';}).join('')+'</div>';}
@@ -122,7 +126,7 @@ function render() {
   if (S.view === 'login') app.innerHTML = loginHtml();
   else if (S.view === 'owner') app.innerHTML = ownerHtml();
   else app.innerHTML = dashHtml();
-  if (S.view === 'dash') { paintPreview(); paintChip(); }
+  if (S.view === 'dash') { paintPreview(); paintChip(); filterPublicEntries(); }
   if (S.view === 'owner') filterMembers();
   applyConsoleLayout();
 }
@@ -259,13 +263,13 @@ function panelHtml() {
     +   '<div><h2 style="font-size:25px;margin-bottom:3px">'+(publicMode?'Public content':'Links')+'</h2>'
     +   '<p style="margin:0;font-size:13.5px;color:#6B6157">'+(publicMode?'Manage the public website in one place. Publish to apply changes.':'Reorder with the arrows. Taps counted for the last 30 days.')+'</p></div>'
     +   (publicMode?'<button class="btn p" data-act="'+({products:'addLink',notices:'addNotice',contacts:'addContact'}[publicSection])+'">'+({products:'Add creation',notices:'Add public announcement',contacts:'Add public contact'}[publicSection])+'</button>':'<button class="btn p" data-act="addLink">Add link</button>') + '</div>'
-    + (publicMode?publicTabs(p.links)+'<p class="public-editor-note">'+({products:'Only approved public HTTPS links. The first creation is featured.',notices:'Announcements appear separately on the public homepage and catalogue.',contacts:'Add an approved HTTPS contact form or business profile. Do not include private information.'}[publicSection])+'</p>':'')
+    + (publicMode?publicTabs(p.links)+publicTools()+'<p class="public-editor-note">'+({products:'Only approved public HTTPS links. The first creation is featured.',notices:'Announcements appear separately on the public homepage and catalogue.',contacts:'Add an approved HTTPS contact form or business profile. Do not include private information.'}[publicSection])+'</p>':'')
     + '<div style="display:flex;flex-direction:column;gap:9px">'
     + (!visibleLinks.length?'<p class="public-editor-note">No entries in this section. Use the Add button above.</p>':'')
     + visibleLinks.map(function (entry,position) {
         var l=entry.l,i=entry.i,prev=position>0?visibleLinks[position-1].i:-1,next=position<visibleLinks.length-1?visibleLinks[position+1].i:-1;
         var ar = function (on) { return 'width:22px;height:18px;font-size:10px;line-height:1;display:flex;align-items:center;justify-content:center;border:1px solid #E8DFD1;border-radius:6px;background:#FFFDFA;cursor:' + (on ? 'pointer' : 'default') + ';color:' + (on ? '#5C544B' : '#CFC4B4'); };
-        return '<div class="row">'
+        return '<div class="row"'+(publicMode?' data-public-row="'+i+'"':'')+'>'
         + '<div style="display:flex;flex-direction:column;gap:2px;flex-shrink:0">'
         +   '<button data-act="moveLink" data-i="' + i + '" data-d="-1" data-to="'+prev+'" aria-label="Move entry earlier" '+(prev<0?'disabled':'')+' style="' + ar(prev>=0) + '">↑</button>'
         +   '<button data-act="moveLink" data-i="' + i + '" data-d="1" data-to="'+next+'" aria-label="Move entry later" '+(next<0?'disabled':'')+' style="' + ar(next>=0) + '">↓</button></div>'
@@ -276,7 +280,7 @@ function panelHtml() {
         +   '<div style="text-align:right"><div style="font-family:\'JetBrains Mono\',monospace;font-size:14px;font-weight:500">' + (l.taps || 0) + '</div>'
         +   '<div style="font-size:10.5px;color:#6B6157">taps</div></div>'
         +   (S.editing === 'innovations' ? (publicKind(l)!=='products' ? '<span class="featured-label">'+(publicKind(l)==='contacts'?'Contact':'Announcement')+'</span>' : (i===p.links.findIndex(function(entry){return publicKind(entry)==='products';}) ? '<span class="featured-label">Featured</span>' : '<button class="btn xs" data-act="featureLink" data-i="'+i+'">Make featured</button>')) : '')
-        +   '<button class="btn xs" data-act="delLink" data-i="' + i + '">Remove</button></div>'
+        +   (publicMode?'<button class="btn xs" data-act="duplicatePublic" data-i="'+i+'">Duplicate</button>':'')+'<button class="btn xs" data-act="delLink" data-i="' + i + '">Remove</button></div>'
         + '</div>';
       }).join('')
     + '</div></div>';
@@ -436,17 +440,20 @@ function paintChip() {
   var bar = $('#depBar'); if (bar) bar.style.display = S.publish === 'deploying' ? 'block' : 'none';
 }
 
-function repaintPanel() { var el = $('#panel'); if (el) el.innerHTML = panelHtml(); paintPreview(); }
+function repaintPanel() { var el = $('#panel'); if (el) el.innerHTML = panelHtml(); paintPreview(); filterPublicEntries(); }
 
 /* ----------------------------------------------------------------- actions */
 var ACT = {
-  publicSection:function(b){if(S.editing!=='innovations'||S.tab!=='links'||!['products','notices','contacts'].includes(b.dataset.kind))return;publicSection=b.dataset.kind;repaintPanel();},
+  clearPublicSearch:function(){publicSearch='';var q=$('#publicSearch');if(q){q.value='';filterPublicEntries();q.focus();}},
+  duplicatePublic:function(b){if(S.editing!=='innovations'||!S.page||S.publicationPending)return;var i=+b.dataset.i,l=S.page.links[i];if(!l)return;var p=productParts(l.label);p[1]=p[1].slice(0,90)+' (copy)';S.page.links.splice(i+1,0,{label:p.join(' | '),url:l.url,taps:0});publicSearch='';S.dirty++;S.publish='draft';repaintPanel();paintChip();toast('Draft copy created. Review it before publishing.');},
+  undoPublicRemove:function(){if(!publicUndo||S.editing!=='innovations'||S.publicationPending||!S.page)return;var u=publicUndo;publicUndo=null;S.page.links.splice(Math.min(u.index,S.page.links.length),0,u.entry);publicSection=publicKind(u.entry);publicSearch='';S.dirty++;S.publish='draft';repaintPanel();paintChip();toast('Removed entry restored to draft.');},
+  publicSection:function(b){if(S.editing!=='innovations'||S.tab!=='links'||!['products','notices','contacts'].includes(b.dataset.kind))return;publicSection=b.dataset.kind;publicSearch='';repaintPanel();},
   addContact: function(){if(S.editing!=='innovations'||!S.me||S.me.role!=='owner'||!S.page||S.publish==='deploying')return;S.page.links.push({label:'Public contact | Contact us | ',url:'https://',taps:0});S.dirty++;S.publish='draft';repaintPanel();paintChip();},
   mediaStudio: function(){if(!S.me||S.me.role!=='owner'||S.view!=='owner')return;STMediaStudio.open();},
   addNotice: function(){if(S.editing!=='innovations'||!S.page||S.publish==='deploying')return;S.page.links.push({label:'Public announcement | New announcement | ',url:'https://sutartech.github.io/in/updates/',taps:0});S.dirty++;S.publish='draft';repaintPanel();paintChip();},
   previewToggle: function(){var p=$('#prev');if(!p)return;previewOverride=p.hidden;try{localStorage.setItem('st_console_preview',previewOverride?'show':'hide')}catch(e){}applyConsoleLayout();},
   compactToggle: function(){compactConsole=!compactConsole;try{localStorage.setItem('st_console_compact',String(compactConsole))}catch(e){}applyConsoleLayout();},
-  logout: function () { if(S.publicationPending)return toast('Publication is in progress.'); STMediaStudio.close(); if(S.dirty&&!confirm('Sign out and discard unpublished changes?'))return; ++memberRequest; API.logout(); S.view = 'login'; S.page = null; S.me = null; S.members = []; S.editing = null; S.dirty = 0; closePal(); render(); },
+  logout: function () { if(S.publicationPending)return toast('Publication is in progress.'); STMediaStudio.close(); if(S.dirty&&!confirm('Sign out and discard unpublished changes?'))return; ++memberRequest; clearPublicTools(); API.logout(); S.view = 'login'; S.page = null; S.me = null; S.members = []; S.editing = null; S.dirty = 0; closePal(); render(); },
   pal: openPal,
   copy: function () {
     var url = 'https://sutartech.github.io/' + S.editing + '/';
@@ -471,7 +478,7 @@ var ACT = {
   },
   delPage: function (b) { S.page.pages.splice(+b.dataset.i, 1); S.dirty++; S.publish = 'draft'; repaintPanel(); paintChip(); },
   addLink: function () { S.page.links.push({ label: S.editing === 'innovations' ? 'General | New product' : 'New link', url: 'https://', taps: 0 }); S.dirty++; S.publish = 'draft'; repaintPanel(); paintChip(); },
-  delLink: function (b) { if(S.editing==='innovations'&&!confirm('Remove this public entry? The change will take effect when you publish.'))return; S.page.links.splice(+b.dataset.i, 1); S.dirty++; S.publish = 'draft'; repaintPanel(); paintChip(); },
+  delLink: function (b) { var i=+b.dataset.i;if(S.editing==='innovations'){if(S.publicationPending||!confirm('Remove this public entry? The change will take effect when you publish.'))return;publicUndo={index:i,entry:{...S.page.links[i]}};} S.page.links.splice(i, 1); S.dirty++; S.publish = 'draft'; repaintPanel(); paintChip(); },
   featureLink: function (b) { if(S.editing !== 'innovations')return; var i=+b.dataset.i;if(i>0&&i<S.page.links.length&&publicKind(S.page.links[i])==='products'){S.page.links.unshift(S.page.links.splice(i,1)[0]);S.dirty++;S.publish='draft';repaintPanel();paintChip();} },
   moveLink: function (b) {
     var i=+b.dataset.i,to=+b.dataset.to,L=S.page.links;
@@ -521,7 +528,7 @@ var ACT = {
 
 function publish() {
   if (!S.me || !S.page || S.view !== 'dash' || S.publicationPending || S.publish === 'deploying') return;
-  if(S.editing==='innovations'){var invalid=S.page.links.some(function(l){try{var u=new URL(l.url),p=productParts(l.label);return !p[1].trim()||u.protocol!=='https:'||!!u.username||!!u.password;}catch(e){return true;}});if(invalid)return toast('Complete every public entry name and valid HTTPS URL before publishing.');if(!confirm('Publish this public content? Creations, announcements, contact details and links will be visible to visitors. Verify that no private information is included.'))return;}
+  if(S.editing==='innovations'){var issues=publicIssues();if(issues.length){alert('Resolve these issues before publishing:\n\n'+issues.slice(0,12).join('\n')+(issues.length>12?'\n… and '+(issues.length-12)+' more.':''));return;}var counts=['products','notices','contacts'].map(function(k){return publicLabel(k)+': '+S.page.links.filter(function(l){return publicKind(l)===k;}).length;}).join('\n');if(!confirm('Publish public content?\n\n'+counts+'\n\nAll entries will be visible to visitors. Confirm that no confidential or personal information is included.'))return;}
   S.publish = 'deploying'; S.publicationPending=true; paintChip(); var publishedSlug=S.editing, publishedPage=S.page, publishedToken=API.token(), publishedDirty=S.dirty;
   var patch = {
     profile: S.page.profile,
@@ -534,7 +541,7 @@ function publish() {
     if(API.token()!==publishedToken || S.editing!==publishedSlug || S.page!==publishedPage || S.view!=='dash')return;
     S.publicationPending=false;
     if(S.dirty!==publishedDirty){S.publish='draft';paintChip();toast('Earlier changes published. Newer edits remain unpublished.');return;}
-    S.page = d.page; S.dirty = 0; S.publish = 'live';
+    S.page = d.page; clearPublicTools(); S.dirty = 0; S.publish = 'live';
     try { localStorage.removeItem('pg_' + S.editing); } catch (e) {}
     repaintPanel(); paintChip();
     toast('Published to /' + S.editing);
@@ -554,7 +561,7 @@ function openMember(slug, tab) {
   toast('Loading /' + slug + '…');
   req.then(function (d) {
     if(!S.me||API.token()!==requestToken||requestSeq!==memberRequest)return;
-    S.page = d.page; S.editing = slug; S.tab = tab || 'profile';
+    clearPublicTools(); S.page = d.page; S.editing = slug; S.tab = tab || 'profile';
     S.dirty = 0; S.publish = 'live'; S.view = 'dash';
     render();
   }).catch(function (e) { toast(e.message); });
@@ -566,7 +573,7 @@ function loadOwner(silent) {
   var ownerToken=API.token(),ownerSeq=++memberRequest;
   API.call('listMembers', {}).then(function (d) {
     if(!S.me||API.token()!==ownerToken||ownerSeq!==memberRequest)return;
-    S.members = d.members; S.view = 'owner'; S.dirty = 0;
+    clearPublicTools(); S.members = d.members; S.view = 'owner'; S.dirty = 0;
     if (!silent) render(); else { var o = $('#invOut'), html = o ? o.innerHTML : ''; render(); if (html) { $('#invOut').style.display = 'block'; $('#invOut').innerHTML = html; } }
   }).catch(function (e) { toast(e.message); });
 }
@@ -579,12 +586,12 @@ function palItems() {
       items.push({ g: 'Member', l: u.name || u.userId, h: '/' + u.slug, run: function () { openMember(u.slug); } });
     });
   }
-  [['profile', 'Profile'], ['pages', 'Pages'], ['links', 'Links'], ['channels', 'Channels'], ['theme', 'Theme']]
+  (S.view==='dash'?[['profile', 'Profile'], ['pages', 'Pages'], ['links', S.editing==='innovations'?'Public content':'Links'], ['channels', 'Channels'], ['theme', 'Theme']]:[])
     .forEach(function (t) {
       items.push({ g: 'Go to', l: t[1], h: 'tab', run: function () { S.tab = t[0]; if (S.view !== 'dash') { S.view = 'dash'; render(); } else repaintPanel(), render(); } });
     });
-  items.push({ g: 'Action', l: 'Publish now', h: '⌘S', run: publish });
-  items.push({ g: 'Action', l: 'Open public page', h: '', run: function () { window.open('/' + S.editing + '/', '_blank'); } });
+  if(S.view==='dash')items.push({ g: 'Action', l: 'Publish now', h: '⌘S', run: publish });
+  if(S.view==='dash')items.push({ g: 'Action', l: 'Open public page', h: '', run: function () { window.open(S.editing==='innovations'?'/':'/'+S.editing+'/', '_blank','noopener'); } });
   if (S.me && S.me.role === 'owner') items.push({ g: 'Action', l: 'Owner console', h: '', run: loadOwner });
   items.push({ g: 'Action', l: 'Sign out', h: '', run: ACT.logout });
   var q = ($('#palQ').value || '').trim().toLowerCase();
@@ -623,6 +630,7 @@ function filterMembers() { var q = $('#memberSearch'), st = $('#memberStatus'); 
 document.addEventListener('change', function(e){if(e.target.id==='memberStatus')filterMembers();});
 document.addEventListener('input', function (e) {
   if(e.target.id==='memberSearch') { filterMembers(); return; }
+  if(e.target.id==='publicSearch'){publicSearch=e.target.value;filterPublicEntries();return;}
   var el = e.target;
   if (el.id === 'palQ') { S.palIdx = 0; return paintPal(); }
   if(el.dataset.product && S.editing==='innovations'){var i=+el.dataset.index,p=productParts(S.page.links[i].label),k={category:0,name:1,description:2}[el.dataset.product];if(k===0&&['Public announcement','Public contact'].includes(el.value.trim())){el.value=p[0];toast('Use the Announcements or Contact tab for that content.');return;}p[k]=el.value.replace(/\|/g,' ').trim();set('links.'+i+'.label',p.join(' | '));return;}
