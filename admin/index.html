@@ -77,16 +77,21 @@
 
 <script src="/assets/api.js"></script>
 <script src="/assets/common.js"></script>
-<script>
+<script src="/assets/home-copy.js"></script><script src="/assets/public-draft.js"></script><script>
 var esc = ST.esc;
-var publicSection='products',publicSearch='',publicUndo=null;
+var publicSection='products',publicSearch='',publicUndo=null,publicBaseline=null;
+function publicLinkSnapshot(links){return JSON.stringify(links.map(l=>[l.label,l.url]));}
+function canManageDraft(){return S.me?.role==='owner'&&S.editing==='innovations'&&S.view==='dash'&&S.page&&!S.publicationPending;}
+function homepageEditor(){var v=STHomeCopy.read(S.page.links);return '<div class="homepage-editor">'+STHomeCopy.keys.map(function(k){return '<label for="copy-'+k+'">'+({tagline:'Tagline',headline:'Headline, first line',emphasis:'Headline, second line',intro:'Short introduction'}[k])+'</label><input class="in" id="copy-'+k+'" data-home-copy="'+k+'" maxlength="'+STHomeCopy.limits[k]+'" value="'+esc(v[k])+'">';}).join('')+'<p class="public-editor-note">Blank fields use the original wording. Your edits appear on the public homepage only after Publish.</p><button class="btn" data-act="resetHomepage">Restore original wording</button></div>';}
+function backupControls(){return canManageDraft()?'<div class="draft-actions"><button class="btn" data-act="draftExport">Export encrypted draft</button><button class="btn" data-act="draftImport">Recover draft</button></div>':'';}
+function editHomepage(key,value){if(!canManageDraft()||!STHomeCopy.keys.includes(key))return;var values=STHomeCopy.read(S.page.links);values[key]=value.replace(/\|/g,' ').trim().slice(0,STHomeCopy.limits[key]);S.page.links=S.page.links.filter(l=>!STHomeCopy.isCopy(l)).concat(STHomeCopy.rows(values));publicUndo=null;S.dirty++;S.publish='draft';paintPreview();paintChip();}
 function clearPublicTools(){publicSearch='';publicUndo=null;}
 function publicTools(){return '<div class="public-tools"><label for="publicSearch">Find entries</label><div class="public-tools-row"><input id="publicSearch" class="in sm" type="search" placeholder="Search names, descriptions or URLs" value="'+esc(publicSearch)+'"><button class="btn" data-act="clearPublicSearch">Clear</button><button class="btn" data-act="undoPublicRemove" '+(!publicUndo?'disabled':'')+'>Undo removal</button></div><p id="publicResult" role="status" class="public-editor-note"></p></div>';}
 function filterPublicEntries(){var q=$('#publicSearch'),status=$('#publicResult');if(!q||!status||!S.page)return;var words=q.value.trim().toLowerCase().split(/\s+/).filter(Boolean),count=0,total=0;document.querySelectorAll('[data-public-row]').forEach(function(row){var l=S.page.links[+row.dataset.publicRow];if(!l)return;total++;var hay=(l.label+' '+l.url).toLowerCase(),show=words.every(function(w){return hay.includes(w);});row.hidden=!show;if(show)count++;});status.textContent=count+' of '+total+' entries';}
-function publicIssues(){var issues=[],seen=new Set();S.page.links.forEach(function(l,i){var p=productParts(l.label),name=p[1].trim(),kind=publicKind(l);try{var u=new URL(l.url);if(u.protocol!=='https:'||u.username||u.password)throw Error();if(!name)issues.push(publicLabel(kind)+' entry '+(i+1)+': name required');var k=JSON.stringify([kind,name.toLowerCase(),u.href]);if(seen.has(k))issues.push('Duplicate entry: '+(name||'Untitled'));seen.add(k);}catch(e){issues.push(publicLabel(kind)+' entry '+(i+1)+': valid HTTPS address required');}});return issues;}
-function publicKind(l){var c=productParts(l.label)[0].trim();return c==='Public contact'?'contacts':c==='Public announcement'?'notices':'products';}
-function publicLabel(kind){return {products:'Creations',notices:'Announcements',contacts:'Contact'}[kind];}
-function publicTabs(links){return '<div class="public-editor-tabs" role="group" aria-label="Public content sections">'+['products','notices','contacts'].map(function(k){return '<button class="btn" data-act="publicSection" data-kind="'+k+'" aria-pressed="'+String(publicSection===k)+'">'+publicLabel(k)+' <span>'+links.filter(function(l){return publicKind(l)===k;}).length+'</span></button>';}).join('')+'</div>';}
+function publicIssues(){var issues=[],seen=new Set();S.page.links.forEach(function(l,i){var p=productParts(l.label),name=p[1].trim(),kind=publicKind(l);if(kind==='homepage'){if(!STHomeCopy.keys.includes(name)||l.url!==STHomeCopy.url||!p[2].trim()||p[2].length>STHomeCopy.limits[name])issues.push('Invalid homepage text: '+name);}try{var u=new URL(l.url);if(u.protocol!=='https:'||u.username||u.password)throw Error();if(!name)issues.push(publicLabel(kind)+' entry '+(i+1)+': name required');var k=JSON.stringify([kind,name.toLowerCase(),u.href]);if(seen.has(k))issues.push('Duplicate entry: '+(name||'Untitled'));seen.add(k);}catch(e){issues.push(publicLabel(kind)+' entry '+(i+1)+': valid HTTPS address required');}});return issues;}
+function publicKind(l){var c=productParts(l.label)[0].trim();return c==='Homepage text'?'homepage':c==='Public contact'?'contacts':c==='Public announcement'?'notices':'products';}
+function publicLabel(kind){return {products:'Creations',notices:'Announcements',contacts:'Contact',homepage:'Homepage'}[kind];}
+function publicTabs(links){return '<div class="public-editor-tabs" role="group" aria-label="Public content sections">'+['products','notices','contacts','homepage'].map(function(k){return '<button class="btn" data-act="publicSection" data-kind="'+k+'" aria-pressed="'+String(publicSection===k)+'">'+publicLabel(k)+(k==='homepage'?'':' <span>'+links.filter(function(l){return publicKind(l)===k;}).length+'</span>')+'</button>';}).join('')+'</div>';}
 var S = {
   view: 'login', tab: 'profile', me: null, page: null, editing: null,
   dirty: 0, publish: 'live', members: [], busy: false, palIdx: 0
@@ -257,13 +262,13 @@ function panelHtml() {
   }
 
   if (S.tab === 'links') {
-    var publicMode=S.editing==='innovations',visibleLinks=p.links.map(function(l,i){return {l:l,i:i};}).filter(function(x){return !publicMode||publicKind(x.l)===publicSection;});
+    var publicMode=S.editing==='innovations';if(publicMode&&publicSection==='homepage')return '<div class="panel" style="max-width:620px"><h2>Public content</h2>'+publicTabs(p.links)+backupControls()+homepageEditor()+'</div>';var visibleLinks=p.links.map(function(l,i){return {l:l,i:i};}).filter(function(x){return !publicMode||publicKind(x.l)===publicSection;});
     return '<div class="panel" style="max-width:620px">'
     + '<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:18px">'
     +   '<div><h2 style="font-size:25px;margin-bottom:3px">'+(publicMode?'Public content':'Links')+'</h2>'
     +   '<p style="margin:0;font-size:13.5px;color:#6B6157">'+(publicMode?'Manage the public website in one place. Publish to apply changes.':'Reorder with the arrows. Taps counted for the last 30 days.')+'</p></div>'
     +   (publicMode?'<button class="btn p" data-act="'+({products:'addLink',notices:'addNotice',contacts:'addContact'}[publicSection])+'">'+({products:'Add creation',notices:'Add public announcement',contacts:'Add public contact'}[publicSection])+'</button>':'<button class="btn p" data-act="addLink">Add link</button>') + '</div>'
-    + (publicMode?publicTabs(p.links)+publicTools()+'<p class="public-editor-note">'+({products:'Only approved public HTTPS links. The first creation is featured.',notices:'Announcements appear separately on the public homepage and catalogue.',contacts:'Add an approved HTTPS contact form or business profile. Do not include private information.'}[publicSection])+'</p>':'')
+    + (publicMode?publicTabs(p.links)+backupControls()+publicTools()+'<p class="public-editor-note">'+({products:'Only approved public HTTPS links. The first creation is featured.',notices:'Announcements appear separately on the public homepage and catalogue.',contacts:'Add an approved HTTPS contact form or business profile. Do not include private information.'}[publicSection])+'</p>':'')
     + '<div style="display:flex;flex-direction:column;gap:9px">'
     + (!visibleLinks.length?'<p class="public-editor-note">No entries in this section. Use the Add button above.</p>':'')
     + visibleLinks.map(function (entry,position) {
@@ -418,7 +423,7 @@ function ownerHtml() {
 function paintPreview() {
   var ph = $('#phone');
   if (!ph) return;
-  if(S.editing==='innovations'){ph.style.background='#fff';ph.replaceChildren();var h=document.createElement('h3');h.textContent='Public content preview';h.className='public-preview-title';ph.append(h);['products','notices','contacts'].forEach(function(k){var list=S.page.links.filter(function(l){return publicKind(l)===k;});var section=document.createElement('section');section.className='public-preview-section';var heading=document.createElement('h4');heading.textContent=publicLabel(k)+' ('+list.length+')';section.append(heading);list.slice(0,k==='products'?3:5).forEach(function(l){var p=productParts(l.label),name=document.createElement('strong'),desc=document.createElement('p');name.textContent=p[1]||'Untitled';desc.textContent=p[2];section.append(name);if(p[2])section.append(desc);});if(!list.length){var empty=document.createElement('p');empty.textContent='No entries';section.append(empty);}ph.append(section);});return;}
+  if(S.editing==='innovations'){ph.style.background='#fff';ph.replaceChildren();var h=document.createElement('h3');h.textContent='Public content preview';h.className='public-preview-title';ph.append(h);var copy=STHomeCopy.read(S.page.links),intro=document.createElement('section'),headline=document.createElement('h4'),description=document.createElement('p');intro.className='public-preview-section';headline.textContent=copy.headline+' '+copy.emphasis;description.textContent=copy.intro;intro.append(headline,description);ph.append(intro);['products','notices','contacts'].forEach(function(k){var list=S.page.links.filter(function(l){return publicKind(l)===k;});var section=document.createElement('section');section.className='public-preview-section';var heading=document.createElement('h4');heading.textContent=publicLabel(k)+' ('+list.length+')';section.append(heading);list.slice(0,k==='products'?3:5).forEach(function(l){var p=productParts(l.label),name=document.createElement('strong'),desc=document.createElement('p');name.textContent=p[1]||'Untitled';desc.textContent=p[2];section.append(name);if(p[2])section.append(desc);});if(!list.length){var empty=document.createElement('p');empty.textContent='No entries';section.append(empty);}ph.append(section);});return;}
   var t = ST.theme(S.page);
   ph.style.background = t.bg;
   ph.innerHTML = '<div style="height:26px;display:flex;align-items:center;justify-content:center">'
@@ -444,16 +449,19 @@ function repaintPanel() { var el = $('#panel'); if (el) el.innerHTML = panelHtml
 
 /* ----------------------------------------------------------------- actions */
 var ACT = {
+  resetHomepage:function(){if(!canManageDraft()||!confirm('Restore the original homepage wording in this draft?'))return;S.page.links=S.page.links.filter(l=>!STHomeCopy.isCopy(l));publicUndo=null;S.dirty++;S.publish='draft';repaintPanel();paintChip();},
+  draftExport:function(){if(!canManageDraft())return;var page=S.page,token=API.token();STPublicDraft.open('export',{owner:S.me.slug,links:page.links.map(l=>({label:l.label,url:l.url,taps:0})),baseline:publicBaseline,valid:()=>canManageDraft()&&S.page===page&&API.token()===token});},
+  draftImport:function(){if(!canManageDraft())return;var page=S.page,token=API.token(),dirty=S.dirty;STPublicDraft.open('import',{owner:S.me.slug,baseline:publicBaseline,valid:()=>canManageDraft()&&S.page===page&&API.token()===token&&S.dirty===dirty,apply:function(links){if(!canManageDraft()||S.page!==page||API.token()!==token||S.dirty!==dirty)return false;S.page.links=links;clearPublicTools();S.dirty++;S.publish='draft';repaintPanel();paintChip();toast('Draft recovered. Review before publishing.');return true;}});},
   clearPublicSearch:function(){publicSearch='';var q=$('#publicSearch');if(q){q.value='';filterPublicEntries();q.focus();}},
   duplicatePublic:function(b){if(S.editing!=='innovations'||!S.page||S.publicationPending)return;var i=+b.dataset.i,l=S.page.links[i];if(!l)return;var p=productParts(l.label);p[1]=p[1].slice(0,90)+' (copy)';S.page.links.splice(i+1,0,{label:p.join(' | '),url:l.url,taps:0});publicSearch='';S.dirty++;S.publish='draft';repaintPanel();paintChip();toast('Draft copy created. Review it before publishing.');},
   undoPublicRemove:function(){if(!publicUndo||S.editing!=='innovations'||S.publicationPending||!S.page)return;var u=publicUndo;publicUndo=null;S.page.links.splice(Math.min(u.index,S.page.links.length),0,u.entry);publicSection=publicKind(u.entry);publicSearch='';S.dirty++;S.publish='draft';repaintPanel();paintChip();toast('Removed entry restored to draft.');},
-  publicSection:function(b){if(S.editing!=='innovations'||S.tab!=='links'||!['products','notices','contacts'].includes(b.dataset.kind))return;publicSection=b.dataset.kind;publicSearch='';repaintPanel();},
+  publicSection:function(b){if(S.editing!=='innovations'||S.tab!=='links'||!['products','notices','contacts','homepage'].includes(b.dataset.kind))return;publicSection=b.dataset.kind;publicSearch='';repaintPanel();},
   addContact: function(){if(S.editing!=='innovations'||!S.me||S.me.role!=='owner'||!S.page||S.publish==='deploying')return;S.page.links.push({label:'Public contact | Contact us | ',url:'https://',taps:0});S.dirty++;S.publish='draft';repaintPanel();paintChip();},
   mediaStudio: function(){if(!S.me||S.me.role!=='owner'||S.view!=='owner')return;STMediaStudio.open();},
   addNotice: function(){if(S.editing!=='innovations'||!S.page||S.publish==='deploying')return;S.page.links.push({label:'Public announcement | New announcement | ',url:'https://sutartech.github.io/in/updates/',taps:0});S.dirty++;S.publish='draft';repaintPanel();paintChip();},
   previewToggle: function(){var p=$('#prev');if(!p)return;previewOverride=p.hidden;try{localStorage.setItem('st_console_preview',previewOverride?'show':'hide')}catch(e){}applyConsoleLayout();},
   compactToggle: function(){compactConsole=!compactConsole;try{localStorage.setItem('st_console_compact',String(compactConsole))}catch(e){}applyConsoleLayout();},
-  logout: function () { if(S.publicationPending)return toast('Publication is in progress.'); STMediaStudio.close(); if(S.dirty&&!confirm('Sign out and discard unpublished changes?'))return; ++memberRequest; clearPublicTools(); API.logout(); S.view = 'login'; S.page = null; S.me = null; S.members = []; S.editing = null; S.dirty = 0; closePal(); render(); },
+  logout: function () { if(S.publicationPending)return toast('Publication is in progress.'); STMediaStudio.close(); STPublicDraft.close(); if(S.dirty&&!confirm('Sign out and discard unpublished changes?'))return; ++memberRequest; clearPublicTools(); API.logout(); S.view = 'login'; S.page = null; S.me = null; S.members = []; S.editing = null; S.dirty = 0; closePal(); render(); },
   pal: openPal,
   copy: function () {
     var url = 'https://sutartech.github.io/' + S.editing + '/';
@@ -528,7 +536,7 @@ var ACT = {
 
 function publish() {
   if (!S.me || !S.page || S.view !== 'dash' || S.publicationPending || S.publish === 'deploying') return;
-  if(S.editing==='innovations'){var issues=publicIssues();if(issues.length){alert('Resolve these issues before publishing:\n\n'+issues.slice(0,12).join('\n')+(issues.length>12?'\n… and '+(issues.length-12)+' more.':''));return;}var counts=['products','notices','contacts'].map(function(k){return publicLabel(k)+': '+S.page.links.filter(function(l){return publicKind(l)===k;}).length;}).join('\n');if(!confirm('Publish public content?\n\n'+counts+'\n\nAll entries will be visible to visitors. Confirm that no confidential or personal information is included.'))return;}
+  if(S.editing==='innovations'){var issues=publicIssues();if(issues.length){alert('Resolve these issues before publishing:\n\n'+issues.slice(0,12).join('\n')+(issues.length>12?'\n… and '+(issues.length-12)+' more.':''));return;}var counts=['products','notices','contacts','homepage'].map(function(k){return publicLabel(k)+': '+S.page.links.filter(function(l){return publicKind(l)===k;}).length;}).join('\n');if(!confirm('Publish public content?\n\n'+counts+'\n\nAll entries will be visible to visitors. Confirm that no confidential or personal information is included.'))return;}
   S.publish = 'deploying'; S.publicationPending=true; paintChip(); var publishedSlug=S.editing, publishedPage=S.page, publishedToken=API.token(), publishedDirty=S.dirty;
   var patch = {
     profile: S.page.profile,
@@ -540,6 +548,7 @@ function publish() {
   API.call(action, { slug: S.editing, patch: patch }).then(function (d) {
     if(API.token()!==publishedToken || S.editing!==publishedSlug || S.page!==publishedPage || S.view!=='dash')return;
     S.publicationPending=false;
+    if(publishedSlug==='innovations')publicBaseline=publicLinkSnapshot(d.page.links);
     if(S.dirty!==publishedDirty){S.publish='draft';paintChip();toast('Earlier changes published. Newer edits remain unpublished.');return;}
     S.page = d.page; clearPublicTools(); S.dirty = 0; S.publish = 'live';
     try { localStorage.removeItem('pg_' + S.editing); } catch (e) {}
@@ -561,7 +570,7 @@ function openMember(slug, tab) {
   toast('Loading /' + slug + '…');
   req.then(function (d) {
     if(!S.me||API.token()!==requestToken||requestSeq!==memberRequest)return;
-    clearPublicTools(); S.page = d.page; S.editing = slug; S.tab = tab || 'profile';
+    clearPublicTools(); S.page = d.page; publicBaseline=slug==='innovations'?publicLinkSnapshot(d.page.links):null; S.editing = slug; S.tab = tab || 'profile';
     S.dirty = 0; S.publish = 'live'; S.view = 'dash';
     render();
   }).catch(function (e) { toast(e.message); });
@@ -630,10 +639,11 @@ function filterMembers() { var q = $('#memberSearch'), st = $('#memberStatus'); 
 document.addEventListener('change', function(e){if(e.target.id==='memberStatus')filterMembers();});
 document.addEventListener('input', function (e) {
   if(e.target.id==='memberSearch') { filterMembers(); return; }
+  if(e.target.dataset.homeCopy){editHomepage(e.target.dataset.homeCopy,e.target.value);return;}
   if(e.target.id==='publicSearch'){publicSearch=e.target.value;filterPublicEntries();return;}
   var el = e.target;
   if (el.id === 'palQ') { S.palIdx = 0; return paintPal(); }
-  if(el.dataset.product && S.editing==='innovations'){var i=+el.dataset.index,p=productParts(S.page.links[i].label),k={category:0,name:1,description:2}[el.dataset.product];if(k===0&&['Public announcement','Public contact'].includes(el.value.trim())){el.value=p[0];toast('Use the Announcements or Contact tab for that content.');return;}p[k]=el.value.replace(/\|/g,' ').trim();set('links.'+i+'.label',p.join(' | '));return;}
+  if(el.dataset.product && S.editing==='innovations'){var i=+el.dataset.index,p=productParts(S.page.links[i].label),k={category:0,name:1,description:2}[el.dataset.product];if(k===0&&['Public announcement','Public contact','Homepage text'].includes(el.value.trim())){el.value=p[0];toast('Use the Announcements or Contact tab for that content.');return;}p[k]=el.value.replace(/\|/g,' ').trim();set('links.'+i+'.label',p.join(' | '));return;}
   if (!el.dataset.bind) return;
   var v = el.value;
   if (el.dataset.slugify) { v = slugify(v); if (v !== el.value) el.value = v; }
