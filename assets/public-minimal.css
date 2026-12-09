@@ -67,3 +67,27 @@
 .premium-catalogue .hero{padding-block:18px}
 .premium-catalogue .hero h1{font-size:30px}
 }
+
+/* V10.3: a compact public header and contact-first presentation. */
+.premium-home .contact-fallback .contact-note{margin-top:6px;max-width:340px}
+.premium-home .contact-fallback.secondary-contact .contact-feedback{background:transparent;border:0;padding:3px 0;min-height:0;text-decoration:underline;text-underline-offset:3px;color:var(--blue)}
+.premium-home .contact-fallback.secondary-contact .contact-note{font-size:12px}
+.premium-home #publicContacts .public-contact{padding:8px 0;border-bottom:1px solid var(--line)}
+.premium-home #publicContacts .public-contact:first-child{padding-top:0}
+.premium-home #publicContacts .public-contact:last-child{border-bottom:0}
+.premium-home .what-item p{max-width:32ch}
+.premium-home #homeProjects .home-product .home-product-mark{width:36px;height:36px;font-size:14px}
+@media(max-width:720px){
+.premium-home .top .nav{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding-block:9px!important}
+.premium-home .top nav>.signature-brand{flex:1 1 auto;gap:7px!important}
+.premium-home .top .signature-mark{width:34px;height:34px;flex-basis:34px}
+.premium-home .top .signature-name{font-size:clamp(20px,6.4vw,26px)}
+.premium-home .top .signature-sub{font-size:7px;letter-spacing:.22em}
+.premium-home .top nav>.btn{flex:0 0 auto;font-size:12px;min-height:40px;padding:7px 9px}
+.premium-home .top nav>.mobile-menu{min-width:0!important}
+.premium-home .top nav>.mobile-nav-links.is-open{gap:6px;padding:8px 0 2px}
+.premium-home .top nav>.mobile-nav-links .btn{min-height:40px;font-size:12px}
+.premium-home .minimal-hero .links .btn{font-size:13px}
+.premium-home .what-item p{max-width:none}
+}
+@media(max-width:330px){.premium-home .top nav>.signature-brand{flex-basis:100%}.premium-home .top nav>.btn{flex:1 1 0}}
