@@ -156,7 +156,7 @@ function dashHtml() {
   +     '<img src="/in/icon.svg" width="29" height="29" alt="" style="border-radius:8px;flex-shrink:0">'
   +     '<span style="font-size:14.5px;font-weight:600;white-space:nowrap">SutarTech</span>'
   +     '<span style="color:#DCD1C0">/</span>'
-  +     '<a href="/' + esc(S.editing) + '/" target="_blank" rel="noopener noreferrer" style="font-family:\'JetBrains Mono\',monospace;font-size:12.5px;white-space:nowrap">sutartech.github.io/' + esc(S.editing) + '</a>'
+  +     '<a href="/' + esc(S.editing) + '/" target="_blank" rel="noopener noreferrer" style="font-family:\'JetBrains Mono\',monospace;font-size:12.5px;white-space:nowrap">' + esc(window.location.host) + '/' + esc(S.editing) + '</a>'
   +     (isOwnerEditingOther() ? '<span class="pill" style="background:#FBF1DF;color:#6E4C08">editing as owner</span>' : '')
   +   '</div>'
   +   '<div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap">'
@@ -458,13 +458,13 @@ var ACT = {
   publicSection:function(b){if(S.editing!=='innovations'||S.tab!=='links'||!['products','notices','contacts','homepage'].includes(b.dataset.kind))return;publicSection=b.dataset.kind;publicSearch='';repaintPanel();},
   addContact: function(){if(S.editing!=='innovations'||!S.me||S.me.role!=='owner'||!S.page||S.publish==='deploying')return;S.page.links.push({label:'Public contact | Contact us | ',url:'https://',taps:0});S.dirty++;S.publish='draft';repaintPanel();paintChip();},
   mediaStudio: function(){if(!S.me||S.me.role!=='owner'||S.view!=='owner')return;STMediaStudio.open();},
-  addNotice: function(){if(S.editing!=='innovations'||!S.page||S.publish==='deploying')return;S.page.links.push({label:'Public announcement | New announcement | ',url:'https://sutartech.github.io/in/updates/',taps:0});S.dirty++;S.publish='draft';repaintPanel();paintChip();},
+  addNotice: function(){if(S.editing!=='innovations'||!S.page||S.publish==='deploying')return;S.page.links.push({label:'Public announcement | New announcement | ',url:new URL('/in/updates/',window.location.origin).href,taps:0});S.dirty++;S.publish='draft';repaintPanel();paintChip();},
   previewToggle: function(){var p=$('#prev');if(!p)return;previewOverride=p.hidden;try{localStorage.setItem('st_console_preview',previewOverride?'show':'hide')}catch(e){}applyConsoleLayout();},
   compactToggle: function(){compactConsole=!compactConsole;try{localStorage.setItem('st_console_compact',String(compactConsole))}catch(e){}applyConsoleLayout();},
   logout: function () { if(S.publicationPending)return toast('Publication is in progress.'); STMediaStudio.close(); STPublicDraft.close(); if(S.dirty&&!confirm('Sign out and discard unpublished changes?'))return; ++memberRequest; clearPublicTools(); API.logout(); S.view = 'login'; S.page = null; S.me = null; S.members = []; S.editing = null; S.dirty = 0; closePal(); render(); },
   pal: openPal,
   copy: function () {
-    var url = 'https://sutartech.github.io/' + S.editing + '/';
+    var url = new URL('/' + encodeURIComponent(S.editing) + '/', window.location.origin).href;
     (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject())
       .then(function () { toast('Link copied'); })
       .catch(function () { toast(url); });

@@ -89,7 +89,7 @@
       +     (wa ? '<a href="https://wa.me/' + wa + '" data-tap="WhatsApp" style="' + f.prim + '">' + (sm ? 'WhatsApp' : 'Message on WhatsApp') + '</a>' : '')
       +   '</div>'
       +   (nav ? '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:' + (sm ? '10px' : '16px') + ';margin-top:' + (sm ? '2px' : '12px') + ';">' + nav + '</div>' : '')
-      +   '<div style="margin-top:6px;font-family:ui-monospace,monospace;font-size:10.5px;color:' + t.muted + ';">sutartech.github.io/' + esc(page.slug) + '</div>'
+      +   '<div style="margin-top:6px;font-family:ui-monospace,monospace;font-size:10.5px;color:' + t.muted + ';">' + esc(window.location.host) + '/' + esc(page.slug) + '</div>'
       + '</div>';
   }
 
