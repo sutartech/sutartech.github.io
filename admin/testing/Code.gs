@@ -1,6 +1,6 @@
 /**
  * SutarTech App Testing Manager — standalone Google Apps Script.
- * Set TESTING_SHEET_ID and TESTING_ADMIN_KEY (random 24+ chars) in Script Properties.
+ * Set TESTING_SHEET_ID and TESTING_ADMIN_KEY (private 12+ character passphrase) in Script Properties.
  * Run setupTesting_() once, deploy web app as owner / Anyone.
  * No app telemetry: tester confirmations only; no Play Console opt-in verification.
  */
@@ -19,12 +19,12 @@ function tmValidDate_(s){return /^\d{4}-\d{2}-\d{2}$/.test(s)&&!isNaN(Date.parse
 function tmId_(){return Utilities.getUuid().replace(/-/g,'')+Utilities.getUuid().replace(/-/g,'')}
 function tmText_(v,n){return String(v||'').trim().slice(0,n)}
 function tmEmail_(v){let e=tmText_(v,150);if(e&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e))throw Error('Invalid email.');return e}
-function tmAdmin_(key){let expected=tmProps_().getProperty('TESTING_ADMIN_KEY');if(!expected||expected.length<24||typeof key!=='string'||key!==expected)throw Error('Invalid admin key.')}
+function tmAdmin_(key){let expected=tmProps_().getProperty('TESTING_ADMIN_KEY');if(!expected||expected.length<12||typeof key!=='string'||key!==expected)throw Error('Invalid admin key.')}
 function tmCampaigns_(){return tmRows_('TM_Campaigns').map(r=>({id:r[0],name:r[1],start:r[2],days:Number(r[3])}))}
 function tmCampaign_(id){let c=tmCampaigns_().find(v=>v.id===id);if(!c)throw Error('Campaign not found.');return c}
 function tmTester_(token){if(!/^[a-f0-9]{64}$/.test(String(token||'')))throw Error('Invalid tester link.');let r=tmRows_('TM_Testers').find(v=>v[5]===token);if(!r)throw Error('Tester link not found.');return r}
 function tmLink_(token){return ScriptApp.getService().getUrl()+'?t='+encodeURIComponent(token)}
-function setupTesting_(){let p=tmProps_();if((p.getProperty('TESTING_ADMIN_KEY')||'').length<24)throw Error('Set a private random TESTING_ADMIN_KEY of at least 24 characters.');let b=tmBook_();Object.keys(TM_HEADERS).forEach(n=>{let s=b.getSheetByName(n);if(!s){s=b.insertSheet(n);s.getRange(1,1,1,TM_HEADERS[n].length).setValues([TM_HEADERS[n]]);s.setFrozenRows(1)}else if(s.getRange(1,1,1,TM_HEADERS[n].length).getDisplayValues()[0].join('|')!==TM_HEADERS[n].join('|'))throw Error('Conflicting sheet: '+n)});return 'Ready. Deploy as web app.'}
+function setupTesting_(){let p=tmProps_();if((p.getProperty('TESTING_ADMIN_KEY')||'').length<12)throw Error('Set a private TESTING_ADMIN_KEY passphrase of at least 12 characters.');let b=tmBook_();Object.keys(TM_HEADERS).forEach(n=>{let s=b.getSheetByName(n);if(!s){s=b.insertSheet(n);s.getRange(1,1,1,TM_HEADERS[n].length).setValues([TM_HEADERS[n]]);s.setFrozenRows(1)}else if(s.getRange(1,1,1,TM_HEADERS[n].length).getDisplayValues()[0].join('|')!==TM_HEADERS[n].join('|'))throw Error('Conflicting sheet: '+n)});return 'Ready. Deploy as web app.'}
 function doGet(e){let t=String(e?.parameter?.t||'');if(t&&!/^[a-f0-9]{64}$/.test(t))return HtmlService.createHtmlOutput('Invalid tester link.');return HtmlService.createHtmlOutput(TM_HTML.replace('__TOKEN__',JSON.stringify(t))).setTitle('SutarTech App Testing Manager').addMetaTag('viewport','width=device-width, initial-scale=1')}
 function tmTesterView_(r){let c=tmCampaign_(r[1]),today=tmToday_(),dates=tmDates_(c.start,c.days),day=dates.indexOf(today),done=tmRows_('TM_Checks').some(v=>v[0]===r[0]&&v[2]===today);return {name:r[2],campaign:c.name,today,open:day>=0,done,assignment:day>=0?'Day '+(day+1)+': '+TM_ACT[Math.min(6,Math.floor(day*7/c.days))]:'Testing is not scheduled today.'}}
 function testingApi(action,p){p=p||{};if(action==='tester')return tmTesterView_(tmTester_(p.token));if(action==='check')return tmLock_(()=>{let r=tmTester_(p.token),v=tmTesterView_(r);if(!v.open)throw Error('Today is outside the testing period.');if(v.done)return {ok:true};if(p.confirmed!==true||!TM_ACT.includes(p.activity))throw Error('Confirm actual testing and choose an activity.');tmAppend_('TM_Checks',[r[0],r[1],v.today,new Date().toISOString(),p.activity,tmText_(p.feedback,1000)]);return {ok:true}});
