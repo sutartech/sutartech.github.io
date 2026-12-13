@@ -23,3 +23,6 @@ let resolveResponse;e=environment({fetcher:()=>new Promise(r=>resolveResponse=r)
 e=environment();await settle();e.setToken('different-session');let prevented=false;e.el('open').handlers.click({preventDefault(){prevented=true}});assert(prevented);assert.equal(e.el('open').hidden,true);
 e=environment({fetcher:async()=>{throw new TypeError('network unavailable')}});await settle();assert.equal(e.el('open').hidden,true);assert.equal(e.storage.get(key),base);
 console.log('PASS: launcher service verification, explicit testing route, safe URL handling, owner gate, stale-response rejection and saved-URL preservation.');
+e=environment({response:{ok:true,service:'sutartechTestingManager',ownerRegister:true}});await settle();
+assert.equal(e.el('open').href,'/admin/testing/register.html');
+assert.equal(e.el('open').target,'_self');

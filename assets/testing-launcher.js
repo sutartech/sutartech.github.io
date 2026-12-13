@@ -62,9 +62,11 @@
       }
       verifiedUrl = url;
       $('url').value = url;
-      $('open').href = url + '?app=testing';
+      const shared = url === API.URL && data.ownerRegister === true;
+      $('open').target = shared ? '_self' : '_blank';
+      $('open').href = shared ? '/admin/testing/register.html' : url + '?app=testing';
       $('open').hidden = false;
-      $('state').textContent = 'Testing Manager verified' + (data.version ? ' · backend ' + data.version : '') + '. Open the register and use your existing testing admin passphrase.';
+      $('state').textContent = shared ? 'Owner verified. Open the register with your current sign-in.' : 'Testing Manager verified' + (data.version ? ' · backend ' + data.version : '') + '. Open the register and use your existing testing admin passphrase.';
     } catch (error) {
       if (sequence !== requestNumber || !currentOwner()) return;
       hideRegister();
