@@ -1,0 +1,99 @@
+/* V11 Signature Studio — homepage-only, responsive and independent of the backend. */
+.signature-studio{--bg:#f4f5f8;--surface:#fff;--paper:#fff;--text:#17243a;--ink:#17243a;--muted:#53627a;--line:#dce2eb;--blue:#4932a5;--accent:#4932a5}
+html[data-theme=dark] .signature-studio{--bg:#101827;--surface:#19253a;--paper:#19253a;--text:#f0f4fc;--ink:#f0f4fc;--muted:#bac8db;--line:#3e4b63;--blue:#c9b9ff;--accent:#c9b9ff}
+.signature-studio .wrap{max-width:1200px}
+.signature-studio .top{background:#101a32;border-color:#34435c}
+.signature-studio .top .nav{min-height:72px;gap:16px}
+.signature-studio .top .signature-mark{box-shadow:0 3px 12px #0004}
+.signature-studio .top .signature-name{font-size:32px}
+.signature-studio .top nav .mobile-nav-links>a{font-size:13px;font-weight:650}
+.signature-studio .top nav .mobile-nav-links>a:hover{text-decoration:underline;text-underline-offset:5px}
+.signature-studio .top nav>.primary{background:#eeeaff;color:#30216e;border-color:#eeeaff;border-radius:10px}
+.signature-studio .top nav .btn{font-size:12px}
+.signature-studio .minimal-hero{margin:18px auto 0;width:calc(100% - 48px);max-width:1152px;border-radius:24px;padding:clamp(28px,4.2vw,54px) 0;background:radial-gradient(ellipse at 84% 15%,#3e367b9c,transparent 58%),radial-gradient(ellipse at 90% 100%,#126d776e,transparent 52%),#101a32;isolation:isolate;box-shadow:0 12px 30px #101a3212}
+.signature-studio .minimal-hero .wrap{padding-inline:clamp(24px,4vw,54px);grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px}
+.studio-kicker{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid #7583a3;border-radius:999px;max-width:100%}
+.studio-signal{flex:0 0 7px;width:7px;height:7px;border-radius:50%;background:#fbd38a}
+.signature-studio .studio-kicker .eyebrow{font-size:10px;letter-spacing:.14em;line-height:1.35;overflow-wrap:anywhere;color:#e5eafa}
+.signature-studio .minimal-hero h1{font-size:clamp(38px,4.4vw,59px);font-weight:790;line-height:1.08;letter-spacing:-.055em;margin:17px 0 14px;overflow-wrap:anywhere}
+.signature-studio .minimal-hero h1 em{color:#86e5df;background:none;-webkit-text-fill-color:currentColor}
+.signature-studio .minimal-hero p{color:#d9e3f4;font-size:clamp(16px,1.55vw,18px);line-height:1.55;max-width:53ch;overflow-wrap:anywhere}
+.signature-studio .minimal-hero .links{margin-top:22px;gap:10px}
+.signature-studio .minimal-hero .links .studio-primary{background:#f3f0ff;color:#332074;border-color:#f3f0ff;border-radius:10px;font-weight:750}
+.signature-studio .minimal-hero .links .hero-secondary{background:#ffffff09;color:#fff;border-color:#8190af;border-radius:10px}
+.signature-studio .minimal-hero .links a:hover{box-shadow:0 0 0 2px #b9a4ff}
+.signature-studio .studio-emblem{gap:6px;min-width:0}
+.emblem-stage{width:min(100%,320px);aspect-ratio:320/260;position:relative;display:grid;place-items:center}
+.emblem-stage .emblem-orbits{width:100%;height:100%;position:absolute;inset:0}
+.signature-studio .emblem-stage img{width:40%;height:auto;border-radius:25%;position:relative;box-shadow:0 14px 36px #020b2299,0 0 0 5px #a5baff12}
+.signature-studio .studio-emblem>span{color:#d9e3f4;font-size:12px;letter-spacing:.04em}
+.signature-studio .minimal-content{max-width:1200px}
+.signature-studio .minimal-content .section{padding-block:24px;border-color:var(--line)}
+.studio-section-label{font-size:10px;font-weight:780;letter-spacing:.14em;color:var(--muted);margin-bottom:5px}
+.signature-studio .minimal-content .section h2{font-size:clamp(24px,2.7vw,32px);font-weight:750;letter-spacing:-.045em}
+.signature-studio .minimal-content .sectionhead{align-items:flex-end;margin-bottom:15px;gap:10px}
+.signature-studio .minimal-content .sectionhead>a{font-size:13px;text-underline-offset:4px;white-space:nowrap}
+.signature-studio .what-grid{gap:12px}
+.signature-studio .what-item{background:var(--surface);border:1px solid var(--line);border-radius:15px;display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:18px;align-items:start}
+.signature-studio .what-item h3{font-size:16px;font-weight:750;margin:2px 0 6px}
+.signature-studio .what-item p{font-size:14px;line-height:1.55;max-width:none}
+.signature-studio .what-item .feature-icon{width:44px;height:44px;border-radius:12px}
+.signature-studio .what-item:first-child .feature-icon{background:#eee9ff;color:#4932a5}
+.signature-studio .what-item:nth-child(2) .feature-icon{background:#dcf5ee;color:#08685c}
+.signature-studio .what-item:nth-child(3) .feature-icon{background:#fdf0da;color:#824a0b}
+.signature-studio #homeProjects{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
+.signature-studio #homeProjects .home-product{background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:17px;gap:8px;position:relative;min-width:0;overflow:hidden}
+html[data-theme=dark] .signature-studio #homeProjects .home-product{background:var(--surface)}
+.signature-studio #homeProjects .home-product:before{content:"";height:3px;position:absolute;inset:0 0 auto;background:#8065d4}
+.signature-studio #homeProjects .home-product:nth-child(2):before{background:#1b9688}
+.signature-studio #homeProjects .home-product:nth-child(3):before{background:#b9833a}
+.signature-studio .product-card-top{display:flex;align-items:center;justify-content:space-between;gap:9px;width:100%}
+.signature-studio #homeProjects .home-product-mark{width:44px;height:44px;font-size:16px;font-weight:800;flex:0 0 44px;border-radius:12px}
+.signature-studio #homeProjects .home-product .eyebrow{max-width:70%;color:var(--muted);font-size:10px;letter-spacing:.09em;text-align:right;overflow-wrap:anywhere}
+.signature-studio #homeProjects .home-product h3{font-size:20px;font-weight:760;line-height:1.25;overflow-wrap:anywhere}
+.signature-studio #homeProjects .home-product p{font-size:14px;line-height:1.55;margin:0 0 7px;overflow-wrap:anywhere}
+.signature-studio #homeProjects .home-product a{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;border-top:1px solid var(--line);padding-top:11px;margin-top:auto;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.signature-studio #homeProjects .home-product a:focus-visible{outline-offset:1px}
+.signature-studio #homeCollectionStatus{margin:0 0 12px;color:var(--muted)}
+.signature-studio #homeCollectionStatus:empty{display:none}
+.signature-studio #homeProjects[aria-busy=false]:empty{display:none}
+.signature-studio #homeProjects .home-placeholder{min-height:132px;border-radius:15px}
+.signature-studio .minimal-content .contact-section{margin:22px 0;border:1px solid var(--line);border-radius:18px;padding:22px;background:var(--surface);gap:20px;align-items:center}
+.signature-studio .contact-section p{font-size:14px;line-height:1.55}
+.signature-studio .contact-options .contact-feedback{background:#4932a5;color:#fff;border:1px solid #4932a5;border-radius:10px;font-weight:700}
+.signature-studio .contact-fallback.secondary-contact .contact-feedback{color:var(--blue);background:transparent;border:0}
+.signature-studio .contact-options .contact-note{font-size:12px}
+.signature-studio #publicContacts .public-contact-link{font-size:15px}
+.signature-studio .minimal-footer{background:var(--surface);border-top:1px solid var(--line);padding:20px 0}
+.signature-studio .footer-end{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 0;border-top:1px solid var(--line);padding-top:10px;font-size:12px}
+.signature-studio .footer-end a{margin:0;font-size:12px;text-decoration:underline}
+@media(min-width:721px) and (max-width:1000px){.signature-studio .top .nav{gap:8px}.signature-studio .top .signature-name{font-size:27px}.signature-studio .what-item{grid-template-columns:1fr;padding:15px;gap:8px}}
+@media(max-width:720px){
+.signature-studio .top .nav{min-height:0;gap:6px;padding-block:9px!important}
+.signature-studio .top .signature-name{font-size:clamp(20px,6.4vw,26px)}
+.signature-studio .minimal-hero{width:calc(100% - 24px);margin-top:12px;border-radius:18px;padding-block:22px}
+.signature-studio .minimal-hero .wrap{padding-inline:18px;grid-template-columns:minmax(0,1fr);gap:12px}
+.signature-studio .minimal-hero h1{font-size:clamp(30px,8.1vw,43px);line-height:1.1;margin:12px 0}
+.signature-studio .minimal-hero p{font-size:15px;line-height:1.5}
+.signature-studio .minimal-hero .links{margin-top:15px;gap:7px}
+.signature-studio .minimal-hero .links .btn{padding:9px 11px;font-size:12px;min-height:40px}
+.signature-studio .studio-kicker{padding:5px 8px}
+.signature-studio .studio-kicker .eyebrow{font-size:9px}
+.signature-studio .studio-emblem{display:none}
+.signature-studio .minimal-content .section{padding-block:18px}
+.signature-studio .minimal-content .sectionhead{margin-bottom:11px}
+.signature-studio .minimal-content .section h2{font-size:25px}
+.signature-studio .what-grid{gap:7px}
+.signature-studio .what-item{padding:12px;grid-template-columns:36px minmax(0,1fr);gap:10px;border-radius:12px}
+.signature-studio .what-item .feature-icon{width:36px;height:36px;border-radius:10px}
+.signature-studio .what-item h3{font-size:15px;margin:0 0 3px}
+.signature-studio .what-item p{font-size:13px;line-height:1.45}
+.signature-studio #homeProjects{grid-template-columns:minmax(0,1fr);gap:9px}
+.signature-studio #homeProjects .home-product{padding:14px}
+.signature-studio #homeProjects .home-product h3{font-size:18px}
+.signature-studio #homeProjects .home-product p{font-size:13px}
+.signature-studio #homeProjects .home-placeholder{min-height:100px}
+.signature-studio .minimal-content .contact-section{margin:17px 0;padding:16px;gap:9px;border-radius:14px}
+.signature-studio .footer-main{gap:12px}
+}
+@media(forced-colors:active){.signature-studio .studio-kicker,.signature-studio .studio-primary{border:1px solid ButtonText}.signature-studio .minimal-hero h1 em{-webkit-text-fill-color:CanvasText;color:CanvasText}}
