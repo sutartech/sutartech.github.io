@@ -13,7 +13,7 @@ export function combineTesting(main, testing) {
   // Only call/declaration identifiers are replaced; quoted action names remain unchanged.
   const pattern=new RegExp('\\b('+names.join('|')+')(?=\\s*\\()','g');
   main=main.replace(pattern,name=>mapping[name]);
-  main=main.replace("version: '11.0', cloudVault: true", "version: '11.2', cloudVault: true, testingManager: true");
+  main=main.replace("version: '11.0', cloudVault: true", "version: '11.3', cloudVault: true, testingManager: true");
   testing=testing.replace(/^function doGet\(e\)\{return tmRegisterGet_\(e\)\}\n/m,'')
     .replace(/^function doPost\(e\)\{return tmFeedbackPost_\(e\)\}\n/m,'')
     .replace("if(!id)throw Error('Set TESTING_SHEET_ID in Script Properties first.');return SpreadsheetApp.openById(id)","return id?SpreadsheetApp.openById(id):st_ss_()");
@@ -34,13 +34,14 @@ function doPost(e) {
   } catch(error) { return st_json_({ok:false,error:String(error&&error.message||error)}); }
 }
 // These recovery/setup aliases work only for the deploying owner in the editor.
-function UPGRADE_V11_2(){tmRequireEditor_();st_UPGRADE_V11_();return 'SutarTech V11.2 ready. Existing accounts and records retained. Deploy a new version.';}
-function UPGRADE_V11(){return UPGRADE_V11_2();}
-function UPGRADE_V7(){return UPGRADE_V11_2();}
-function RUN_ALL_SETUP(){return UPGRADE_V11_2();}
+function UPGRADE_V11_3(){tmRequireEditor_();st_UPGRADE_V11_();return 'SutarTech V11.3 ready. Existing accounts and records retained. Deploy a new version.';}
+function UPGRADE_V11_2(){return UPGRADE_V11_3();}
+function UPGRADE_V11(){return UPGRADE_V11_3();}
+function UPGRADE_V7(){return UPGRADE_V11_3();}
+function RUN_ALL_SETUP(){return UPGRADE_V11_3();}
 function resetPassword(userId,newPassword){tmRequireEditor_();return st_resetPassword_(userId,newPassword);}
 `;
-  const output=`/** SutarTech V11.2 — member dashboard + Testing Manager routing repair.
+  const output=`/** SutarTech V11.3 — member dashboard + Testing Manager email-by-day tracker.
  * Replace the existing consolidated Code.gs; retain all Script properties.
  * Keep one copy of each module; do not append another Testing Manager .gs file.
  * Existing member sessions, password hashes, vaults, TM_ records and links remain compatible.
@@ -48,7 +49,7 @@ function resetPassword(userId,newPassword){tmRequireEditor_();return st_resetPas
  * setupTesting is an editor-visible, non-destructive alias; no password or key is generated.
  * Publish a NEW VERSION of the EXISTING deployment to retain shared links.
  */\n${main}\n\n${testing}\n${entry}`;
-  new Script(output,{filename:'SutarTech_V11_2_Testing_Fix_Code.gs'});
+  new Script(output,{filename:'SutarTech_V11_3_Testing_Fix_Code.gs'});
   return output;
 }
 

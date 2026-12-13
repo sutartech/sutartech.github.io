@@ -21,6 +21,7 @@ jobs:
       - run: node tests/quality.mjs
       - run: node tests/testing-routing.mjs
       - run: node tests/testing-launcher.mjs
+      - run: node tests/testing-tracker.mjs
   browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 12

@@ -50,7 +50,7 @@
       }
       if (!data || data.ok !== true || data.service !== 'sutartechTestingManager') {
         if (data?.error === 'slug required' || data?.pong === true) {
-          throw new Error('This URL is running the SutarTech member backend without the Testing Manager. Deploy the combined SutarTech + Testing Manager backend V11.2 at the existing URL, or enter a separate verified Testing Manager deployment. Your existing data does not need to be recreated.');
+          throw new Error('This URL is running the SutarTech member backend without the Testing Manager. Deploy the combined SutarTech + Testing Manager backend V11.3 at the existing URL, or enter a separate verified Testing Manager deployment. Your existing data does not need to be recreated.');
         }
         throw new Error('This is a different service, not the Testing Manager. Check the deployment URL and publish the updated Testing Manager backend.');
       }

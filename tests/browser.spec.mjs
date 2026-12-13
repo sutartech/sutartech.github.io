@@ -99,3 +99,26 @@ test('Signature Studio handles long approved content without horizontal overflow
 
 test('login rejects unrelated feedback endpoint without sending credentials',async({page})=>{let posts=0;await page.route('https://script.google.com/**',r=>{if(r.request().method()==='POST')posts++;return r.fulfill({json:{ok:true,service:'mytripFeedback'},headers:{'access-control-allow-origin':'*'}})});await page.goto(base+'/admin/');await page.locator('#uid').fill('synthetic-owner');await page.locator('#pw').fill('synthetic-test-passphrase');await page.locator('#loginBtn').click();await expect(page.locator('#loginErr')).toContainText('Your password was not sent');expect(posts).toBe(0);});
 test('login checks the member-service ping then accepts a valid synthetic session',async({page})=>{let requests=[];await page.route('https://script.google.com/**',r=>{const method=r.request().method();requests.push(method);let payload={ok:true,pong:true};if(method==='POST')payload={ok:true,token:'synthetic-token',me:{slug:'testmember',role:'member',name:'Test member'},page:{slug:'testmember',profile:{name:'Test member',theme:'cream'},pages:[],links:[],channels:[],visits:0}};return r.fulfill({json:payload,headers:{'access-control-allow-origin':'*'}})});await page.goto(base+'/admin/');await page.locator('#uid').fill('synthetic-member');await page.locator('#pw').fill('synthetic-test-passphrase');await page.locator('#loginBtn').click();await expect(page.locator('#chip')).toContainText('Live');expect(requests.slice(0,2)).toEqual(['GET','POST']);});
+
+test('testing tracker preview supports email search, status details and mobile days',async({page})=>{
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.setViewportSize({width:1280,height:900});
+ await page.goto(base+'/admin/testing/demo.html');
+ await expect(page.locator('#matrix tbody tr')).toHaveCount(5);
+ await expect(page.locator('#matrix thead th')).toHaveCount(16);
+ await expect(page.locator('#matrix .tracker-cell.done').first()).toHaveCSS('background-color','rgb(222, 243, 230)');
+ await expect(page.locator('#matrix .tracker-cell.pending').first()).toHaveCSS('background-color','rgb(253, 227, 229)');
+ await page.getByRole('searchbox').fill('email2@');
+ await expect(page.locator('#matrix tbody tr')).toHaveCount(1);
+ await page.locator('#matrix .tracker-cell.done').first().click();
+ await expect(page.getByRole('dialog')).toContainText('email2@example.com');
+ await expect(page.getByRole('dialog')).toContainText('Sample feedback');
+ await page.getByRole('button',{name:'Close',exact:true}).click();
+ await page.setViewportSize({width:360,height:800});
+ await expect(page.locator('#matrix thead th')).toHaveCount(6);
+ await expect(page.locator('#trackerRange')).toHaveText('Days 1–4 of 14');
+ await page.getByRole('button',{name:'Next days'}).click();
+ await expect(page.locator('#trackerRange')).toHaveText('Days 5–8 of 14');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+ expect(errors).toEqual([]);
+});
