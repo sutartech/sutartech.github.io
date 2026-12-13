@@ -18,14 +18,22 @@
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(payload)
     });
-    if (!data.ok) throw new Error(data.error || 'Request failed');
+    if (!data || typeof data !== 'object') throw new Error('Invalid SutarTech service response. Check the authentication deployment.');
+    if (!data.ok) { if (String(data.error||'').includes('Feedback could not be saved')) throw new Error('Incorrect backend: the feedback service answered a SutarTech request. Restore the authentication deployment.'); throw new Error(data.error || 'Request failed'); }
     return data;
   }
 
   function token() { return sessionStorage.getItem('st_token') || ''; }
 
   async function login(userId, password) {
+    // Both the original member backend and V7 support a read-only ping.
+    // Reject an unrelated service before sending credentials.
+    var health;
+    try { health = await request(URL_EXEC + '?ping=1', {cache:'no-store'}); }
+    catch(e) { throw new Error('Cannot verify the SutarTech authentication service. Check the Apps Script deployment and connection. Your password was not sent.'); }
+    if (!health || health.ok !== true || health.pong !== true) throw new Error('Incorrect SutarTech backend. Restore the authentication Apps Script deployment. Your password was not sent.');
     var d = await call('login', { userId: userId, password: password });
+    if(typeof d.token !== 'string' || !d.token || !d.me || typeof d.me.slug !== 'string' || !d.page) throw new Error('Unexpected authentication response. No session was saved.');
     sessionStorage.setItem('st_token', d.token);
     sessionStorage.setItem('st_me', JSON.stringify(d.me));
     return d;

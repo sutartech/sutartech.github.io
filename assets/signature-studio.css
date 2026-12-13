@@ -97,3 +97,6 @@ html[data-theme=dark] .signature-studio #homeProjects .home-product{background:v
 .signature-studio .footer-main{gap:12px}
 }
 @media(forced-colors:active){.signature-studio .studio-kicker,.signature-studio .studio-primary{border:1px solid ButtonText}.signature-studio .minimal-hero h1 em{-webkit-text-fill-color:CanvasText;color:CanvasText}}
+
+/* V11.1: override the earlier dark-header link rule for the light sign-in button. */
+.signature-studio .top nav>a.primary:not(.signature-brand){color:#30216e;background:#eeeaff;border-color:#eeeaff}
