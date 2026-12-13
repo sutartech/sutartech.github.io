@@ -520,7 +520,7 @@ var ACT = {
       var out = $('#invOut');
       out.style.display = 'block';
       out.innerHTML = '<b>' + esc(d.userId) + '</b> created.<br>Temporary password: <code style="font-size:13px">'
-        + esc(d.tempPassword) + '</code><br>Now add <code>/' + esc(d.userId) + '/index.html</code> to the repo.';
+        + esc(d.tempPassword) + '</code><br>Website: <a target="_blank" rel="noopener noreferrer" href="/' + encodeURIComponent(d.userId) + '/">/' + esc(d.userId) + '/</a><br>No GitHub folder required. Share the temporary password privately; the member can change it after signing in at /admin/.';
       $('#invName').value = ''; $('#invSlug').value = '';
       loadOwner(true);
     }).catch(function (e) { toast(e.message); });
