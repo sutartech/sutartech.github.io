@@ -4,13 +4,15 @@
 .tracker-tools{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin:14px 0}.tracker-tools label{flex:1 1 180px;font-size:14px}.tracker-tools .tracker-toggle{flex:0 1 auto;display:flex;align-items:center;gap:7px;min-height:44px}.tracker-toggle input{width:auto;margin:0}.tracker-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;margin:10px 0}.tracker-legend span{display:flex;align-items:center;gap:6px}.tracker-dot{display:inline-block;width:13px;height:13px;border-radius:3px}.tracker-dot.done{background:#167343}.tracker-dot.pending{background:#b72b37}.tracker-dot.future{background:#dce4ee}.tracker-dot.none{background:#eef2f6}.tracker-window{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between;margin:14px 0}.tracker-window button{min-height:40px}.tracker-table{table-layout:fixed;min-width:1000px;white-space:normal;font-size:14px}.tracker-table th,.tracker-table td{padding:4px;border:1px solid #dae3ec}.tracker-table th{background:#edf3fa;position:sticky;top:0;z-index:2;font-weight:700}.tracker-table th:first-child{width:220px;z-index:3;background:#edf3fa}.tracker-table th:last-child{width:62px}.tracker-table th small{font-size:12px;display:block;font-weight:400}.tracker-table td:first-child{padding:8px 10px;text-align:left;background:#fff;overflow-wrap:anywhere}.tracker-table .tester-email{font-size:14px;font-weight:700;display:block;line-height:1.4;color:#193d68}.tracker-table .tester-name{font-size:12px;display:block;margin:4px 0;color:#52647c}.tracker-table .tester-link{padding:4px 8px;font-size:12px;min-height:30px}.tracker-table .tracker-cell{display:block;width:100%;min-height:44px;padding:6px 0;border:0;border-radius:6px;font-size:19px;font-weight:750}.tracker-cell.done{background:#def3e6;color:#115733}.tracker-cell.pending{background:#fde3e5;color:#93232e}.tracker-cell.future{background:#eef2f7;color:#52647c}.tracker-cell.none{background:#f7f9fb;color:#6f7f91}.tracker-table .tracker-today{box-shadow:inset 0 3px #1755b5}.tracker-total{font-weight:700;font-variant-numeric:tabular-nums}.tracker-empty{padding:20px!important;text-align:center!important;white-space:normal}.tracker-detail{width:min(560px,calc(100% - 24px));border:1px solid #c5d2e1;border-radius:14px;padding:22px;color:#172840}.tracker-detail::backdrop{background:#10233f80}.tracker-detail dl{display:grid;grid-template-columns:100px minmax(0,1fr);gap:10px;margin:16px 0}.tracker-detail dt{font-weight:700}.tracker-detail dd{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}.tracker-detail h2{overflow-wrap:anywhere}.tracker-sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}.day-short{display:none}
 @media(max-width:1000px){.tracker-table{min-width:370px}.tracker-table th:first-child{width:128px}.tracker-table th:last-child{width:45px}.tracker-table th,.tracker-table td{padding:3px}.tracker-table td:first-child{padding:7px 6px}.tracker-table .tester-email{font-size:13px}.tracker-tools{gap:8px}.tracker-tools label{flex-basis:140px}.day-full{display:none}.day-short{display:inline}.tracker-detail dl{grid-template-columns:75px minmax(0,1fr)}.tracker-table .tracker-cell{min-height:44px}.tracker-table .tester-link{min-height:36px}}
 
+#printRegister a{display:inline-block;margin:6px 20px}#printRegister canvas{display:none}.tester-actions button{font-size:12px;padding:4px;margin:3px 3px 0 0}.tester-actions button:last-child{color:#a41d39}
+@media print{@page{size:landscape;margin:8mm}body:has(.printing)>*:not(.printing){display:none!important}#printRegister.printing canvas{display:block;width:100%;break-after:page}#printRegister.printing canvas:last-child{break-after:auto}}
 </style></head><body><main><header><small>SUTARTECH INNOVATIONS · QUALITY CONTROL</small><h1>App Testing Manager</h1><small>Daily testing register · India Standard Time</small></header><div id="msg" role="status" aria-live="polite"></div>
 <section id="login" hidden><a href="/admin/">Return to owner sign-in</a></section><section id="tester" class="card" hidden><h2 id="testerTitle"></h2><p id="assignment"></p><p class="muted">Test the Android app first, then submit this daily check-in. Your name, date, selected activity and feedback will be recorded for the testing coordinator. Do not include private trip details. Your check-in does not verify Google Play opt-in.</p><p id="testerStatus"></p><form id="checkForm"><label>Feature tested<select id="activity" required><option value="">Select the activity</option></select></label><label>Feedback or issue (optional)<textarea id="feedback" maxlength="1000" rows="3"></textarea></label><label style="display:flex;gap:8px;align-items:center;margin:12px 0"><input id="confirmTest" type="checkbox" required style="width:auto">I actually tested the Android app today.</label><button>Submit today's testing</button></form><div id="reviewArea" style="margin-top:20px;border-top:1px solid #dbe4ef;padding-top:16px" hidden><h2>Detailed reviews (separate)</h2><p id="reviewInfo" class="muted"></p><div id="reviewStatus"></div><form id="reviewForm" hidden><label>Review milestone<select id="reviewDay" required></select></label><div class="row" id="ratingFields"></div><label>Problems or issues (optional)<textarea id="reviewIssues" maxlength="1000" rows="3"></textarea></label><label>Suggestions (optional)<textarea id="reviewSuggestions" maxlength="1000" rows="3"></textarea></label><label style="display:flex;gap:8px;align-items:center;margin:12px 0"><input id="reviewConfirm" type="checkbox" required style="width:auto">I actually tested this app and these ratings reflect my experience.</label><button>Submit detailed review</button></form></div></section>
 <section id="admin" hidden><div class="row"><label>Testing campaign<select id="campaign"></select></label><button id="refresh" class="secondary">Refresh</button><button id="logout" class="secondary">Sign out</button></div><div id="lastSync" class="muted"></div><div id="stats" class="stats" style="margin-top:12px"></div>
 <details class="card" id="unmatched" hidden><summary id="unmatchedTitle"></summary><p>All MyTrip campaigns · Check the email, app connection and campaign dates. These entries have no unique match.</p><div class="scroll"><table id="inbox"></table></div></details><div class="card"><h2>Testing progress by email</h2><p id="period" class="muted"></p><p class="muted">Green indicates a record for the selected view. Email feedback is self-reported. Check opt-in separately in Play Console.</p>
 <div class="tracker-tools"><label>Search tester<input id="testerSearch" type="search" placeholder="Email or name" autocomplete="off"></label><label>View<select id="trackerView"><option value="daily">Daily testing & feedback</option><option value="usage">App activity</option><option value="reviews">Detailed reviews</option></select></label><label class="tracker-toggle"><input id="trackerPending" type="checkbox">Pending only</label></div>
 <div class="tracker-legend" aria-label="Status legend"><span><i class="tracker-dot done"></i>✓ Submitted</span><span><i class="tracker-dot pending"></i>! Pending / missed</span><span><i class="tracker-dot future"></i>· Future</span><span><i class="tracker-dot none"></i>— Not scheduled</span></div>
-<p id="trackerCount" class="muted" role="status"></p><div class="row"><button id="missing" class="secondary">Copy today's pending emails</button><button id="csv" class="secondary">Export daily CSV</button></div>
+<p id="trackerCount" class="muted" role="status"></p><div class="row"><button id="missing" class="secondary">Copy today's pending emails</button><button id="csv" class="secondary">Export daily CSV</button><button id="shuffle" class="secondary">Shuffle</button><button id="printGrid">Print</button><button id="jpg">Save JPG</button></div>
 <p id="usageSummary" role="status" style="color:#163d64;background:#edf6ff;padding:10px;border-radius:8px" hidden></p><div class="tracker-window"><button id="trackerPrevious" class="secondary" aria-label="Previous days">← Previous</button><strong id="trackerRange" aria-live="polite"></strong><button id="trackerNext" class="secondary" aria-label="Next days">Next →</button></div><p class="muted">Select a day cell to read its testing details. On small screens, use Next to move through the days.</p><div class="scroll"><table id="matrix" class="tracker-table"></table></div></div>
 <dialog id="trackerDetail" class="tracker-detail" aria-labelledby="trackerDetailTitle"><h2 id="trackerDetailTitle"></h2><dl id="trackerDetails"></dl><button id="trackerDetailClose" autofocus>Close</button></dialog>
 <div class="card" id="appTools" hidden><h2>Daily check-ins from your app</h2>
@@ -22,7 +24,7 @@
 <div class="card"><h2>Create testing campaign</h2><form id="newForm" class="row"><label>Application / campaign<input id="appName" required maxlength="80" value="MyTrip – Closed Testing"></label><label>Start date (IST)<input id="start" type="date" required></label><label>Days<input id="days" type="number" min="14" max="60" value="14" required></label><button>Create campaign</button></form></div>
 <div class="card" id="reviewAdmin" hidden><h2>Optional detailed review schedule</h2><form id="scheduleForm" class="row"><label>Review days (comma-separated)<input id="reviewSchedule" placeholder="3, 7, 14"></label><button>Save schedule</button></form><p class="muted">Use Day 14 for one final review, or leave blank to disable reviews where no submissions exist. Existing schedules are retained. Daily check-ins are independent. Reviews can be submitted until seven days after the campaign ends.</p><p id="reviewStats"></p><div class="row"><button id="reviewMissing" class="secondary">Copy pending reviews</button><button id="reviewCsv" class="secondary">Export review CSV</button></div><h2 style="margin-top:20px">Detailed feedback report</h2><div class="scroll"><table id="reviewReport"></table></div></div><div class="card"><h2>Daily feedback register</h2><div class="scroll"><table id="feedbackTable"></table></div></div>
 <div class="card"><h2>Email reminders & daily report</h2><form id="settingsForm" class="row"><label>Daily report email<input id="reportEmail" type="email"></label><label><input id="enabled" type="checkbox" style="width:auto"> Enable scheduled emails</label><button>Save preferences</button></form><p class="muted"><button id="activateTriggers" type="button" class="secondary">Activate / refresh reminder schedules</button> Click once after deployment, or run installTestingTriggers_ from the script editor. Reminders are sent around 6 PM IST to pending testers who agreed to email; summary around 9 PM IST. Google schedules within an approximate time window.</p></div></section></main>
-<script src="/assets/api.js"></script><script>
+<div id="printRegister"></div><script src="/assets/api.js"></script><script>
 const $=id=>document.getElementById(id), token="", activities=['Installation and navigation','Create trip / members','Add or edit expenses','Expense sharing / cash transfers','Settlement and balances','Reports and mobile usability','Retest / bug checks','Other genuine app testing'];let key='',data=null;
 const msg=(s,bad=false)=>{$('msg').textContent=s;$('msg').className=bad?'bad':'good'};
 const owner=API.token();
@@ -103,6 +105,7 @@ function trackerControls(){
   $('trackerNext').disabled=!data?.campaign||trackerStart+span>=length;
 }
 function renderTracker(){
+  $('printRegister').replaceChildren();$('printRegister').classList.remove('printing');
   const table=$('matrix');table.replaceChildren();$('usageSummary').hidden=true;
   if(!data?.campaign){$('trackerCount').textContent='Scroll down to Create campaign, then paste your tester emails.';$('trackerRange').textContent='No campaign';$('trackerPrevious').disabled=true;$('trackerNext').disabled=true;return}
   const view=$('trackerView').value,span=trackerMobile.matches?4:14,dates=data.dates;
@@ -132,6 +135,11 @@ function renderTracker(){
     const row=body.insertRow(),identity=cell(row,'');
     const email=document.createElement('span'),name=document.createElement('span');email.className='tester-email';email.textContent=t.email||t.name;name.className='tester-name';name.textContent=t.email?t.name:'Email not provided';
     const link=button('Copy link',()=>copy(t.link));link.classList.add('tester-link');link.setAttribute('aria-label','Copy tester link for '+(t.email||t.name));identity.append(email,name,link);link.hidden=view==="usage";if(view==='usage'){const last=Object.keys(t.usage||{}).sort().at(-1);const line=document.createElement('small');line.style.display='block';line.textContent=last?'Last active '+last:'No activity yet';identity.append(line)}if(t.appLink){const b=button('Copy app link',()=>copy(t.appLink));b.className='tester-link';identity.append(' ',b)}
+    const actions=document.createElement('div');actions.className='tester-actions';
+    for(const action of ['Up','Down','Delete']){
+      const b=button(action,()=>editRegister(action,t));b.setAttribute('aria-label',action+' '+(t.email||t.name));actions.append(b);
+    }
+    identity.append(actions);
     visible.forEach((date,index)=>{const day=trackerStart+index+1,status=trackerStatus(t,date,day,view,data.reviews,data.today),td=cell(row,''),b=document.createElement('button');b.type='button';b.className='tracker-cell '+status.state;b.textContent=status.mark;b.setAttribute('aria-label',(t.email||t.name)+' · Day '+day+' · '+date+' · '+status.label);b.title=status.label;b.onclick=()=>trackerDetail(t,date,day,view,status);td.append(b)});
     const done=dates.filter((date,i)=>trackerStatus(t,date,i+1,view,data.reviews,data.today).state==='done').length,total=view==='reviews'?(data.reviews?.days?.length||0):dates.length;
     cell(row,done+'/'+total,'tracker-total');
@@ -149,6 +157,78 @@ trackerMobile.addEventListener('change',()=>{trackerStart=0;if(data)renderTracke
 $('login').hidden=false;msg('Loading testing register…');
 run(async()=>{await load();msg('Owner signed in. Refresh to load the latest feedback.')});
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+function registerRows(){
+ const query=$('testerSearch').value.trim().toLowerCase(),view=$('trackerView').value;
+ return data.testers.filter(t=>(!query||(t.name+' '+(t.email||'')).toLowerCase().includes(query))&&(!$('trackerPending').checked||data.dates.some((d,i)=>trackerStatus(t,d,i+1,view,data.reviews,data.today).state==='pending')));
+}
+async function editRegister(action,t){
+ if(!data?.registerTools)return alert('Install RegisterTools.gs in your existing Apps Script project and update the deployment first.');
+ const id=data.campaign.id,before=data.testers.map(x=>x.id),order=before.slice();
+ if(action==='Delete'){
+   if(!confirm('Remove '+(t.email||t.name)+' from '+data.campaign.name+' and disable their tester link? Past feedback stays in the sheet. This cannot be undone.'))return;
+   await rpc('removeTester',{id,before,testerId:t.id,email:t.email||''});
+ }else{
+   const visible=registerRows().map(x=>x.id),slots=visible.map(v=>before.indexOf(v));
+   if(visible.length<2)return alert('Show at least two testers to reorder.');
+   if(action==='Shuffle'){
+     if(!confirm('Shuffle and save the order of '+visible.length+' displayed testers?'))return;
+     for(let i=visible.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[visible[i],visible[j]]=[visible[j],visible[i]]}
+     if(visible.every((v,i)=>v===before[slots[i]]))visible.push(visible.shift());
+   }else{
+     const i=visible.indexOf(t.id),j=i+(action==='Up'?-1:1);
+     if(i<0||j<0||j>=visible.length)return;
+     [visible[i],visible[j]]=[visible[j],visible[i]];
+   }
+   slots.forEach((s,i)=>order[s]=visible[i]);
+   await rpc('orderTesters',{id,before,order});
+ }
+ await load(id);msg(action==='Delete'?'Tester removed.':'Tester order saved.');
+}
+function exportRegister(print){
+ if(!data?.campaign||!$('matrix').tBodies.length||!registerRows().length)return alert('No tester rows to export.');
+ const rows=registerRows(),view=$('trackerView').value,dates=data.dates,output=$('printRegister');
+ output.replaceChildren();
+ for(let start=0;start<dates.length;start+=14)for(let top=0;top<rows.length;top+=22){
+   const days=dates.slice(start,start+14),people=rows.slice(top,top+22);
+   const canvas=document.createElement('canvas');
+   canvas.width=3200;canvas.height=2*(166+people.length*40);
+   const c=canvas.getContext('2d');c.scale(2,2);
+   function box(x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h)}
+   function label(s,x,y,w,size=16,color='#18304c',align='left'){
+     c.font='600 '+size+'px Arial';c.fillStyle=color;c.textAlign=align;c.fillText(s,x,y,w);
+   }
+   box(0,0,1600,canvas.height,'white');box(0,0,1600,66,'#142843');
+   label(data.campaign.name+'  /  '+$('trackerView').selectedOptions[0].text,22,41,1160,25,'white');
+   label(data.today+' IST   •   Rows '+(top+1)+'–'+(top+people.length),1576,40,355,17,'white','right');
+   label(view==='usage'?'Number of sections selected   •   Red = no activity   •   Grey = future':'Green = submitted   •   R = review   •   F = email feedback   •   Red = pending / missed   •   Grey = future or unscheduled',22,94,1550);
+   box(20,106,1560,55,'#eaf1fa');label('Tester email',30,140,390);
+   days.forEach((d,i)=>{const x=455+i*76;label('Day '+(start+i+1),x,128,72,15,undefined,'center');label(d.slice(8,10)+'/'+d.slice(5,7),x,149,72,14,undefined,'center')});
+   label('Total',1530,140,80,16,undefined,'center');
+   people.forEach((t,i)=>{
+     const y=162+40*i;box(20,y,1560,39,i%2?'#f2f6fa':'#fafbfd');label(t.email||t.name,30,y+26,380);
+     const states=dates.map((d,j)=>trackerStatus(t,d,j+1,view,data.reviews,data.today));
+     states.slice(start,start+14).forEach((s,j)=>{
+       const colors={done:['#d6f6e5','#076040'],pending:['#ffe2e6','#a41d39'],future:['#edf1f6','#556578'],none:['#f3f4f5','#788698']}[s.state];
+       box(419+j*76,y+1,72,36,colors[0]);label(s.mark,455+j*76,y+26,65,19,colors[1],'center');
+     });
+     label(states.filter(s=>s.state==='done').length+'/'+states.filter(s=>s.state!=='none').length,1530,y+26,80,16,undefined,'center');
+   });
+   const url=canvas.toDataURL('image/jpeg',.96);
+   if(print)output.append(canvas);
+   else{
+     const a=document.createElement('a');a.href=url;a.download='Register-'+view+'-'+data.today+'-day'+(start+1)+'-row'+(top+1)+'.jpg';
+     a.textContent='Download JPG · Days '+(start+1)+'–'+(start+days.length)+' · Rows '+(top+1)+'–'+(top+people.length);
+     output.append(a,document.createElement('br'));
+   }
+ }
+ if(print){output.classList.add('printing');window.print()}
+ else if(output.querySelectorAll('a').length===1)output.firstChild.click();else output.scrollIntoView();
+}
+window.addEventListener('afterprint',()=>{$('printRegister').classList.remove('printing');$('printRegister').replaceChildren()});
+$('shuffle').onclick=()=>run(()=>editRegister('Shuffle'));
+$('jpg').onclick=()=>exportRegister(false);
+$('printGrid').onclick=()=>exportRegister(true);
+
 let syncing=false;
 setInterval(async()=>{
  if(syncing||!data||document.hidden||$('admin').hidden||$('refresh').disabled||$('trackerDetail').open)return;
