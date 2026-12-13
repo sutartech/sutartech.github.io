@@ -1,7 +1,7 @@
 /**
  * SutarTech App Testing Manager — standalone Google Apps Script.
  * Set TESTING_SHEET_ID and TESTING_ADMIN_KEY (private 12+ character passphrase) in Script Properties.
- * Run setupTesting_() once, deploy web app as owner / Anyone.
+ * Run setupTesting() once from the editor, deploy web app as owner / Anyone.
  * No app telemetry: tester confirmations only; no Play Console opt-in verification.
  */
 const TM_TZ='Asia/Kolkata';
@@ -25,7 +25,8 @@ function tmCampaign_(id){let c=tmCampaigns_().find(v=>v.id===id);if(!c)throw Err
 function tmTester_(token){if(!/^[a-f0-9]{64}$/.test(String(token||'')))throw Error('Invalid tester link.');let r=tmRows_('TM_Testers').find(v=>v[5]===token);if(!r)throw Error('Tester link not found.');return r}
 function tmLink_(token){return ScriptApp.getService().getUrl()+'?t='+encodeURIComponent(token)}
 function setupTesting_(){let p=tmProps_();if((p.getProperty('TESTING_ADMIN_KEY')||'').length<12)throw Error('Set a private TESTING_ADMIN_KEY passphrase of at least 12 characters.');let b=tmBook_();Object.keys(TM_HEADERS).forEach(n=>{let s=b.getSheetByName(n);if(!s){s=b.insertSheet(n);s.getRange(1,1,1,TM_HEADERS[n].length).setValues([TM_HEADERS[n]]);s.setFrozenRows(1)}else if(s.getRange(1,1,1,TM_HEADERS[n].length).getDisplayValues()[0].join('|')!==TM_HEADERS[n].join('|'))throw Error('Conflicting sheet: '+n)});return 'Ready. Deploy as web app.'}
-function doGet(e){if(e?.parameter?.health==='mytripFeedback')return ContentService.createTextOutput(JSON.stringify({ok:true,service:'mytripFeedback',version:2})).setMimeType(ContentService.MimeType.JSON);let t=String(e?.parameter?.t||'');if(t&&!/^[a-f0-9]{64}$/.test(t))return HtmlService.createHtmlOutput('Invalid tester link.');return HtmlService.createHtmlOutput(TM_HTML.replace('__TOKEN__',JSON.stringify(t))).setTitle('SutarTech App Testing Manager').addMetaTag('viewport','width=device-width, initial-scale=1')}
+function doGet(e){return tmRegisterGet_(e)}
+function tmRegisterGet_(e){if(e?.parameter?.health==='testingManager')return ContentService.createTextOutput(JSON.stringify({ok:true,service:'sutartechTestingManager',version:'11.2'})).setMimeType(ContentService.MimeType.JSON);if(e?.parameter?.health==='mytripFeedback')return ContentService.createTextOutput(JSON.stringify({ok:true,service:'mytripFeedback',version:2})).setMimeType(ContentService.MimeType.JSON);let t=String(e?.parameter?.t||'');if(t&&!/^[a-f0-9]{64}$/.test(t))return HtmlService.createHtmlOutput('Invalid tester link.');return HtmlService.createHtmlOutput(TM_HTML.replace('__TOKEN__',JSON.stringify(t))).setTitle('SutarTech App Testing Manager').addMetaTag('viewport','width=device-width, initial-scale=1')}
 function tmTesterView_(r){let c=tmCampaign_(r[1]),today=tmToday_(),dates=tmDates_(c.start,c.days),day=dates.indexOf(today),done=tmRows_('TM_Checks').some(v=>v[0]===r[0]&&v[2]===today);return {name:r[2],campaign:c.name,today,open:day>=0,done,assignment:day>=0?'Day '+(day+1)+': '+TM_ACT[Math.min(6,Math.floor(day*7/c.days))]:'Testing is not scheduled today.'}}
 function tmExistingApi_(action,p){p=p||{};if(action==='tester')return tmTesterView_(tmTester_(p.token));if(action==='check')return tmLock_(()=>{let r=tmTester_(p.token),v=tmTesterView_(r);if(!v.open)throw Error('Today is outside the testing period.');if(v.done)return {ok:true};if(p.confirmed!==true||!TM_ACT.includes(p.activity))throw Error('Confirm actual testing and choose an activity.');tmAppend_('TM_Checks',[r[0],r[1],v.today,new Date().toISOString(),p.activity,tmText_(p.feedback,1000)]);return {ok:true}});
 tmAdmin_(p.key);if(action==='admin'){let campaigns=tmCampaigns_(),campaign=campaigns.find(c=>c.id===p.id)||campaigns[0]||null,dates=campaign?tmDates_(campaign.start,campaign.days):[],rows=tmRows_('TM_Testers').filter(r=>r[1]===campaign?.id),checks=tmRows_('TM_Checks').filter(r=>r[1]===campaign?.id),names=new Map(rows.map(r=>[r[0],r[2]]));return {campaigns,campaign,dates,today:tmToday_(),testers:rows.map(r=>({name:r[2],link:tmLink_(r[5]),checks:Object.fromEntries(checks.filter(v=>v[0]===r[0]).map(v=>[v[2],true]))})),feedback:checks.slice().reverse().map(v=>({date:v[2],name:names.get(v[0])||'Unknown',activity:v[4],feedback:v[5]})),settings:{email:tmProps_().getProperty('TM_REPORT_EMAIL')||'',enabled:tmProps_().getProperty('TM_ENABLED')==='yes'}}}
@@ -49,7 +50,7 @@ const TM_HTML="<!doctype html><html><head><base target=\"_top\"><meta name=\"vie
 
 
 // Run once from the editor to create the feedback sheet without submitting a review.
-function setupPublicFeedback(){
+function tmSetupPublicFeedback_(){
   const book=tmBook_(),name='TM_PublicFeedback',heads=['Request ID','Date (IST)','Timestamp','Email (self-reported)','Rating','Feature','Feedback','Frontend version'];
   let sheet=book.getSheetByName(name);
   if(!sheet){sheet=book.insertSheet(name);sheet.getRange(1,1,1,heads.length).setValues([heads]);sheet.setFrozenRows(1)}
@@ -57,7 +58,8 @@ function setupPublicFeedback(){
   return 'TM_PublicFeedback ready';
 }
 /* Direct MyTrip feedback: deliberately separate from authenticated attendance and reviews. */
-function doPost(e){
+function doPost(e){return tmFeedbackPost_(e)}
+function tmFeedbackPost_(e){
   const reply=o=>ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
   try{
     const raw=String(e?.postData?.contents||'');
@@ -82,3 +84,13 @@ function doPost(e){
     }));
   }catch(err){console.error('MyTrip feedback: '+String(err.message||err));return reply({ok:false,error:'Feedback could not be saved. Ask the coordinator to check Apps Script executions.'})}
 }
+
+
+// Public editor aliases; protected because the register exposes google.script.run.
+function tmRequireEditor_(){
+  const active=String(Session.getActiveUser().getEmail()||'').toLowerCase();
+  const effective=String(Session.getEffectiveUser().getEmail()||'').toLowerCase();
+  if(!active||active!==effective)throw Error('Run this setup function from the owner Apps Script editor.');
+}
+function setupTesting(){tmRequireEditor_();return setupTesting_()}
+function setupPublicFeedback(){tmRequireEditor_();return tmSetupPublicFeedback_()}
