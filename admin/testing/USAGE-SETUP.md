@@ -1,3 +1,11 @@
+# Simple email management and scoped Delete
+
+Each section has a searchable people list, with a red **Delete** button beside every email. Private Review labels the list **Reviewers** and does not show tester selection controls. Internal and Closed show their own checkboxes, selected/not-selected badges and **Save current testers** button. Add testers keeps the current selection; Add reviewer opens the private review form.
+
+Delete opens a confirmation with the exact email and campaign. Cancel sends no deletion. Confirm removes only that campaign's tester row and disables its personal link. The same email in another campaign or section is unaffected. Existing feedback remains in the underlying sheet. The existing V12.2 backend already supports scoped removal; this interface update needs no Code.gs replacement.
+
+The three tabs switch directly between sections. Controls adapt to phone screens, keyboard focus stays visible, and automatic refresh pauses while managing emails or confirming a deletion. No live tester entries are changed by the interface deployment.
+
 # Testing Manager cards (V12.2)
 
 Private Review, Internal Testing and Closed Testing keep separate campaign lists and people. Private Review includes existing unassigned review registers and campaigns explicitly created for private review. It no longer lists Internal or Closed campaigns. Those two cards contain only their own selected testers and daily usage records.
