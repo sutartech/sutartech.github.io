@@ -112,6 +112,13 @@ test('testing tracker preview supports email search, status details and mobile d
  await expect(page.locator('#matrix thead th')).toHaveCount(16);
  await expect(page.locator('#matrix .tracker-cell.done').first()).toHaveCSS('background-color','rgb(222, 243, 230)');
  await expect(page.locator('#matrix .tracker-cell.pending').first()).toHaveCSS('background-color','rgb(253, 227, 229)');
+ await page.locator('#rosterRows .tester-delete').first().click();
+ await expect(page.locator('#testerDeleteDialog')).toBeVisible();
+ await expect(page.locator('#testerDeleteEmail')).toHaveText('email1@example.com');
+ await expect(page.locator('#testerDeleteCampaign')).toContainText('Closed preview');
+ await page.locator('#testerDeleteCancel').click();
+ await expect(page.locator('#testerDeleteDialog')).toBeHidden();
+ await expect(page.locator('#rosterRows tr')).toHaveCount(5);
  await page.locator('#testerSearch').fill('email2@');
  await expect(page.locator('#matrix tbody tr')).toHaveCount(1);
  await page.locator('#matrix .tracker-cell.done').first().click();
@@ -127,6 +134,8 @@ test('testing tracker preview supports email search, status details and mobile d
  await page.locator('#backToTestingSections').click();
  await page.locator('[data-testing-section=private-review]').click();
  await expect(page.locator('#reviewAdmin')).toBeVisible();
- await expect(page.locator('#currentTesters')).toBeHidden();
+ await expect(page.locator('#currentTesters')).toBeVisible();
+ await expect(page.locator('#peopleTitle')).toHaveText('Reviewers');
+ await expect(page.locator('#rosterSelection')).toBeHidden();
  expect(errors).toEqual([]);
 });
