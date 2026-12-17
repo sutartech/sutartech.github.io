@@ -1,18 +1,16 @@
-# Testing Manager cards
+# Testing Manager cards (V12.2)
 
-The manager opens with three cards: **Private Review**, **Internal Testing**, and **Closed Testing**. Open one card to see only its controls, then use **All three sections** to return.
+Private Review, Internal Testing and Closed Testing keep separate campaign lists and people. Private Review includes existing unassigned review registers and campaigns explicitly created for private review. It no longer lists Internal or Closed campaigns. Those two cards contain only their own selected testers and daily usage records.
 
-Internal and Closed cards list only campaigns assigned to that type. Each has its current tester selection, daily app usage grid, app connection and new-campaign form. New campaigns inherit the selected card's type. There is no daily/review/usage view selector to switch accidentally.
+The existing 13 December MyTrip register is retained as **MyTrip – Private Review**, including its saved emails, links, reviews and history. The owner-run `setupSeparateTestingSections` function creates distinct, empty Internal and Closed campaigns without copying people, enrolling testers or sending emails. It is idempotent and stops before changing an ambiguous register. Internal starts on the setup date for seven days; Closed keeps the planned 13 December start and fourteen-day range. These dates are monitoring dates, not a claim of Google Play enrollment.
 
-Private Review keeps existing review schedules, reviewer links, feedback reports and review-day grids. It can show private reviews for any existing campaign, including historical reviewers. Private review management does not change who is an active tester or move campaign records.
+Each card has a **New … campaign** button beside its campaign selector. The form opens above the tester grid and creates a campaign belonging only to that section. Private Review accepts 1–60 days, Internal 1–60 days and Closed 14–60 days. Opening or switching cards only reads records.
 
-If an old campaign has no testing type, expand **Assign existing campaigns** on the three-card home screen and choose Internal or Closed. Its existing data is retained. Opening any card only reads records.
-
-This layout change requires no Apps Script deployment or Code.gs replacement. The existing V12.1 backend remains in use.
+This update uses the existing web app URL with the V12.2 backend deployed as version 31. Private review identities cannot connect to usage monitoring or send usage pulses. Only selected testers in an active Internal or Closed campaign can do so.
 
 # Current testers and one-time verification (V12.1)
 
-In the owner register, tick current tester emails under **Select current testers** and click **Save current testers**. Old saved emails start inactive; no old history is deleted. Optional email-list entry adds missing people and makes only the pasted list current.
+In the owner register, tick current tester emails under **Select current testers** and click **Save current testers**. Old saved emails start inactive; no old history is deleted. **Add current testers by email** adds missing people while keeping the current checkbox selection. Unticked saved people stay inactive. The email-entry form opens automatically for an empty campaign.
 
 The MyTrip testing entry asks for tester email and consent once. **Send verification code** sends a code only on the tester’s request, and only to a selected, active tester in a campaign scheduled today. Verify the code to connect this device. If several campaigns match, the tester chooses one after verification. Later app openings reconnect automatically while consent and access remain valid. No daily feedback submission is needed, and the removed dashboard feedback buttons are not used. A private tester link remains an alternative.
 
@@ -22,7 +20,7 @@ OTP challenges expire after ten minutes, allow five incorrect attempts, are rate
 
 # Automatic app testing usage
 
-The owner register is `/admin/testing/register.html`. Select an app and Internal or Closed testing. Create separate campaigns for the two tracks; Internal accepts 1–60 days and Closed accepts 14–60 days. Existing campaigns keep their records and require the owner to choose a track.
+The owner register is `/admin/testing/register.html`. Select an app and Internal or Closed testing. Create separate campaigns for the two tracks; Internal accepts 1–60 days and Closed accepts 14–60 days. Existing review campaigns keep their records in Private Review.
 
 Connect the campaign’s app, import tester emails, and privately share each Copy app link. A tester opens that link and starts usage sharing once. In an installed MyTrip app, tap Testing and paste the private link if the Android browser uses different storage. Neither Android nor this client reads the Play Store account automatically.
 
