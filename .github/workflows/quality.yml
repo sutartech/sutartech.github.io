@@ -20,6 +20,7 @@ jobs:
           node-version: '22'
       - run: node tests/quality.mjs
       - run: node tests/testing-routing.mjs
+      - run: node tests/usage-tracking.mjs
       - run: node tests/testing-launcher.mjs
       - run: node tests/testing-tracker.mjs
   browser:

@@ -1,0 +1,14 @@
+(()=>{
+ const $=id=>document.getElementById(id),key='st.usage.monitor';
+ let secret=location.hash.match(/^#manager=([a-f0-9]{64})\.([a-f0-9]{64})$/)?.slice(1);
+ try{if(secret){sessionStorage.setItem(key,JSON.stringify(secret));history.replaceState(null,'',location.pathname)}else secret=JSON.parse(sessionStorage.getItem(key)||'null')}catch{}
+ let busy=false;
+ async function load(){if(busy)return;if(!secret){$('status').textContent='Open the private monitor link supplied by the owner.';return}busy=true;$('refresh').disabled=true;
+  try{const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),25000);let d;try{const response=await fetch(API.URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},credentials:'omit',referrerPolicy:'no-referrer',body:JSON.stringify({action:'usageManager',id:secret[0],token:secret[1]}),signal:controller.signal});d=await response.json()}finally{clearTimeout(timer)}if(!d.ok||d.service!=='usageMonitor')throw Error(d.error||'Update the Testing Manager backend.');
+   $('campaign').textContent=d.campaign.name+' · '+d.campaign.app+' · '+d.campaign.track+' testing';$('status').textContent=d.testers.filter(t=>t.activeSeconds[d.today]>0).length+' / '+d.testers.length+' active today · updated '+new Date().toLocaleTimeString();
+   const table=$('table');table.replaceChildren();const head=table.createTHead().insertRow();for(const label of ['Tester',...d.dates.map((x,i)=>'D'+(i+1)+' · '+x.slice(5)),'Total','Last used IST']){const th=document.createElement('th');th.textContent=label;head.append(th)}
+   const body=table.createTBody();for(const t of d.testers){const row=body.insertRow();row.insertCell().textContent=t.email||t.name;for(const date of d.dates){const seconds=t.activeSeconds[date]||0,cell=row.insertCell();if(seconds){cell.className='active';const b=document.createElement('button');b.textContent=seconds<60?'<1m':Math.floor(seconds/60)+'m';b.onclick=()=>{$('details').textContent=(t.email||t.name)+' · '+date+' IST\n'+Math.round(seconds)+' active seconds\n'+(t.usage[date]||[]).map(e=>e.feature+': '+Math.round(e.seconds)+'s · last '+new Date(e.lastAt).toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata'})+' IST').join('\n')};cell.append(b)}else cell.textContent='—'}row.insertCell().textContent=Math.floor(t.totalSeconds/60)+'m';row.insertCell().textContent=t.lastUsed?new Date(t.lastUsed).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}):'—'}
+  }catch(e){$('table').replaceChildren();$('details').textContent='';$('status').textContent=e.message}finally{busy=false;$('refresh').disabled=false}
+ }
+ $('refresh').onclick=load;$('forget').onclick=()=>{try{sessionStorage.removeItem(key)}catch{}secret=null;$('table').replaceChildren();$('details').textContent='';load()};load();setInterval(()=>{if(!document.hidden)load()},60000);
+})();
