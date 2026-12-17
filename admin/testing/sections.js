@@ -53,7 +53,7 @@
  }
  function show(block,visible){block.hidden=!visible}
  function summaries(){
-  for(const [id]of Object.entries(definitions)){const count=hub.querySelector('[data-section-count="'+id+'"]');count.textContent=id==='private-review'?'Feedback · ratings · schedules':campaigns.filter(c=>c.track===id).length+' campaigns'}
+  for(const [id]of Object.entries(definitions)){const count=hub.querySelector('[data-section-count="'+id+'"]');count.textContent=id==='private-review'?'Feedback · ratings · schedules':campaigns.filter(c=>c.track===id).length+(campaigns.filter(c=>c.track===id).length===1?' campaign':' campaigns')}
   const unassigned=campaigns.filter(c=>!['internal','closed'].includes(c.track));
   $('unassignedCampaigns').hidden=!unassigned.length;$('assignmentSummary').textContent='Assign existing campaigns ('+unassigned.length+')';
   const rows=$('assignmentRows');rows.replaceChildren();
