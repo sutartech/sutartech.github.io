@@ -1,3 +1,15 @@
+# Testing Manager cards
+
+The manager opens with three cards: **Private Review**, **Internal Testing**, and **Closed Testing**. Open one card to see only its controls, then use **All three sections** to return.
+
+Internal and Closed cards list only campaigns assigned to that type. Each has its current tester selection, daily app usage grid, app connection and new-campaign form. New campaigns inherit the selected card's type. There is no daily/review/usage view selector to switch accidentally.
+
+Private Review keeps existing review schedules, reviewer links, feedback reports and review-day grids. It can show private reviews for any existing campaign, including historical reviewers. Private review management does not change who is an active tester or move campaign records.
+
+If an old campaign has no testing type, expand **Assign existing campaigns** on the three-card home screen and choose Internal or Closed. Its existing data is retained. Opening any card only reads records.
+
+This layout change requires no Apps Script deployment or Code.gs replacement. The existing V12.1 backend remains in use.
+
 # Current testers and one-time verification (V12.1)
 
 In the owner register, tick current tester emails under **Select current testers** and click **Save current testers**. Old saved emails start inactive; no old history is deleted. Optional email-list entry adds missing people and makes only the pasted list current.

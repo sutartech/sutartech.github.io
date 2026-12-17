@@ -1,12 +1,17 @@
-// Public preview uses fictional data and the same renderer embedded in Apps Script.
+// The same three-card manager with clearly labelled fictional records and no live API.
 import {readFileSync,writeFileSync} from 'node:fs';
-const register=JSON.parse(readFileSync('admin/testing/Code.gs','utf8').match(/const TM_HTML=(".*");/)[1]);
-const styles=register.match(/<style>([\s\S]*?)<\/style>/)[1];
-const start=register.indexOf('<div class="card"><h2>Testing progress by email</h2>'),end=register.indexOf('<div class="card"><h2>Add tester</h2>',start);
-const markup=register.slice(start,end);
+const page=readFileSync('admin/testing/register.html','utf8');
 const dates=Array.from({length:14},(_,i)=>'2026-12-'+String(i+1).padStart(2,'0'));
-const testers=Array.from({length:5},(_,i)=>({id:'demo-'+i,name:'Tester '+(i+1),email:'email'+(i+1)+'@example.com',link:'Preview only; no live tester link',checks:Object.fromEntries(dates.slice(0,10).filter((_,day)=>i===0||(i+day)%4!==0).map(d=>[d,true]))}));
-const data={campaign:{id:'demo'},dates,today:dates[9],testers,feedback:testers.flatMap(t=>Object.keys(t.checks).map(date=>({testerId:t.id,date,activity:'Navigation and expense testing',feedback:'Sample feedback: the tested flow worked. This is fictional demo data.'}))),reviews:{days:[14],testers:testers.map(t=>({id:t.id,milestones:[{day:14,done:false,open:false}]})),rows:[]}};
-const helpers=`const $=id=>document.getElementById(id);function cell(row,txt,cls){const c=row.insertCell();c.textContent=txt;if(cls)c.className=cls;return c}function button(txt,fn){const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=txt;b.onclick=fn;return b}function copy(){ $('msg').textContent='Preview only. No live tester links or emails are copied.' }`;
-writeFileSync('admin/testing/demo.html',`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Testing tracker preview | SutarTech</title><link rel="icon" href="/in/icon.svg"><style>${styles}</style></head><body><main><header><small>SUTARTECH · INTERACTIVE PREVIEW</small><h1>Email-by-day testing tracker</h1><p>Fictional sample data · No connection to your live register</p></header><p><a href="/admin/testing/">Back to App Testing Manager</a></p><p id="msg" role="status"></p>${markup}</main><script>${helpers}\nconst data=${JSON.stringify(data)};\n${readFileSync('tools/testing-tracker-ui.js','utf8')}\n$('period').textContent='Sample 14-day campaign · 1–14 December 2026 · sample today: 10 December';$('missing').onclick=copy;$('csv').hidden=true;renderTracker();</script></body></html>`);
-console.log('Public tracker preview built with fictional sample data.');
+const campaigns=[{id:'demo-internal',name:'MyTrip · Internal preview',track:'internal',app:'mytrip',start:dates[0],days:14},{id:'demo-closed',name:'MyTrip · Closed preview',track:'closed',app:'mytrip',start:dates[0],days:14}];
+const testers=Array.from({length:5},(_,i)=>{
+ const days=dates.slice(0,10).filter((_,day)=>i===0||(i+day)%4!==0),seconds=90+i*30;
+ return {id:'demo-'+i,name:'Tester '+(i+1),email:'email'+(i+1)+'@example.com',active:true,link:'Preview only; no live tester link',appLink:'Preview only; no live app link',checks:Object.fromEntries(days.map(date=>[date,true])),openedDates:Object.fromEntries(days.map(date=>[date,true])),activeSeconds:Object.fromEntries(days.map(date=>[date,seconds])),usage:Object.fromEntries(days.map(date=>[date,[{feature:'expenses',seconds,time:'11:00:00',firstAt:date+'T05:30:00Z',lastAt:date+'T05:32:00Z'}]])),totalSeconds:days.length*seconds,lastUsed:days.at(-1)+'T05:32:00Z'};
+});
+const reviewRows=testers.flatMap((t,i)=>[3,7].filter(day=>day===3||i%2===0).map(day=>({testerId:t.id,email:t.email,name:t.name,day,due:dates[day-1],date:dates[day-1],overall:4,ease:4,design:5,stability:4,issues:'Sample feedback: the tested flow worked.',suggestions:'Fictional preview feedback.'})));
+const reviews={days:[3,7,14],rows:reviewRows,testers:testers.map(t=>({id:t.id,name:t.name,email:t.email,milestones:[3,7,14].map(day=>({day,date:dates[day-1],done:reviewRows.some(r=>r.testerId===t.id&&r.day===day),open:day<11&&!reviewRows.some(r=>r.testerId===t.id&&r.day===day)}))})),pending:2,average:4};
+const report={usageVersion:2,activityVersion:2,registerTools:true,inbox:[],campaigns,campaign:campaigns[0],dates,today:dates[9],testers,feedback:[],settings:{email:'',enabled:false},daily:{app:'mytrip',url:'https://example.com/preview-app/'},reviews};
+const bootstrap='<script>window.API={token:()=>"fictional-preview-session",logout(){},async call(action,p){if(action!=="testingOwner"||p.operation!=="admin")throw Error("Preview only. No live records, emails or settings are changed.");const report='+JSON.stringify(report)+';report.campaign=report.campaigns.find(c=>c.id===p.params?.id)||report.campaigns[0];return {ok:true,result:report}}};</script>';
+let demo=page.replace('<title>Testing register | SutarTech</title>','<title>Testing Manager preview | SutarTech</title>').replace('<script src="/assets/api.js"></script>',bootstrap);
+demo=demo.replace('<body>','<body><aside style="background:#fff1c9;color:#513b00;padding:12px;text-align:center;font:600 14px system-ui">INTERACTIVE PREVIEW · Fictional sample data · No connection to your live register</aside>');
+writeFileSync('admin/testing/demo.html',demo);
+console.log('Built three-card manager preview with fictional data and no live API.');

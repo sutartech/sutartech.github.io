@@ -26,6 +26,9 @@ jobs:
       - run: node tests/current-testers-dom.cjs
         env:
           NODE_PATH: ${{ runner.temp }}/testing-dom/node_modules
+      - run: node tests/testing-sections-dom.cjs
+        env:
+          NODE_PATH: ${{ runner.temp }}/testing-dom/node_modules
       - run: node tests/testing-launcher.mjs
       - run: node tests/testing-tracker.mjs
   browser:
