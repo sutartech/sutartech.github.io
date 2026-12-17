@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createContext,runInContext} from 'node:vm';
+const rows=[['review','MyTrip – Closed Testing','2026-12-13',14]],props={TU_TRACK_review:'internal',TU_ROSTER_review:'["tester1"]'},testers=[['tester1','review','Reviewer','one@example.test']],feedback=[['review','saved feedback']];
+let serial=0;
+const ctx=createContext({JSON,Math,Logger:{log(){}},SpreadsheetApp:{flush(){}},tmLock_:f=>f(),tmId_:()=>`new${++serial}`,tmToday_:()=> '2026-12-17',tmProps_:()=>({getProperty:k=>props[k]||null,setProperty:(k,v)=>props[k]=v}),tmCampaigns_:()=>rows.map(r=>({id:r[0],name:r[1],start:r[2],days:r[3]})),tmRows_:()=>rows,tmAppend_:(name,r)=>{assert.equal(name,'TM_Campaigns');rows.push(r)},tmSheet_:()=>({getRange:(row,col)=>({setNumberFormat(){return this},setValue(v){rows[row-2][col-1]=v}})}),tuMeta_:c=>({track:props['TU_TRACK_'+c.id]})});
+runInContext(readFileSync(new URL('../tools/SeparateTestingSections.gs',import.meta.url),'utf8'),ctx);
+const before=JSON.stringify({testers,feedback});
+const first=ctx.setupSeparateTestingSections();
+assert.equal(rows.length,3);assert.equal(props.TU_TRACK_review,'private-review');assert.equal(rows[0][1],'MyTrip – Private Review');assert.equal(first.internal.id,'new1');assert.equal(props.TU_TRACK_new1,'internal');assert.equal(props.TU_TRACK_new2,'closed');assert.equal(rows[1][2],'2026-12-17');assert.equal(rows[2][2],'2026-12-13','Closed testing keeps the planned date range');assert.equal(props.TU_ROSTER_new1,undefined);assert.equal(props.TU_ROSTER_new2,undefined,'No reviewer is enrolled automatically');
+assert.equal(JSON.stringify({testers,feedback}),before);const again=ctx.setupSeparateTestingSections();assert.equal(rows.length,3,'Setup retry does not duplicate campaigns');assert.equal(JSON.stringify(first),JSON.stringify(again));
+rows.push(['duplicate','MyTrip – Closed Testing','2026-12-13',14]);delete props.TU_PRIVATE_REVIEW_REGISTER;const snapshot=JSON.stringify({props,rows});rows[0][1]='MyTrip – Closed Testing';const preFailure=JSON.stringify({props,rows});assert.throws(()=>ctx.setupSeparateTestingSections(),/exactly one/);assert.equal(JSON.stringify({props,rows}),preFailure,'Ambiguous setup makes no changes');
+console.log('PASS: existing review register retained, separate empty Internal/Closed campaigns, original dates, preserved history, idempotent setup and ambiguity rejection.');

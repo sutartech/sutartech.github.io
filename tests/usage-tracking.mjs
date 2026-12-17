@@ -16,8 +16,10 @@ assert.equal(pulse({token:'invalid'}).ok,false);assert.equal(pulse({app:'wrong'}
 assert.equal(pulse({entries:[{feature:'app',seconds:60}]}).ok,false);assert.equal(pulse().ok,true);now+=60000;
 const entries=[{feature:'app',seconds:10},{feature:'expenses',seconds:50}];assert.equal(pulse({entries}).seconds,60);assert.equal(pulse({entries}).seconds,60);assert.equal(tables.TM_Usage.grid.length,3);
 assert.equal(pulse({entries:[{feature:'app',seconds:1000}]}).ok,false);assert.equal(pulse({entries:[{feature:'app',seconds:10}]}).ok,false);assert.equal(pulse({date:'2026-12-16'}).ok,false);
+props.TU_TRACK_c='private-review';assert.equal(pulse().ok,false,'Private review links cannot record test usage');props.TU_TRACK_c='internal';
 const report=ctx.tuReport_(ctx.testingApi());assert.equal(report.testers[0].totalSeconds,60);assert.equal(report.testers[0].activeSeconds['2026-12-17'],60);assert.equal(report.campaign.track,'internal');
 assert.throws(()=>ctx.usageOwner_({operation:'create',params:{name:'Closed',start:'2026-12-17',days:1,track:'closed'}}),/14/);assert.equal(ctx.usageOwner_({operation:'create',params:{name:'Internal',start:'2026-12-17',days:1,track:'internal'}}).ok,true);
+assert.equal(ctx.usageOwner_({operation:'create',params:{name:'Private Review',start:'2026-12-17',days:14,track:'private-review'}}).ok,true);
 const grant=ctx.usageOwner_({operation:'usageGrant',params:{id:'c'}}),token=grant.result.link.split('.').at(-1),monitored=ctx.tuManager_({id:'c',token});assert.equal(monitored.ok,true);for(const field of ['link','appLink','checks'])assert.equal(field in monitored.testers[0],false);
 assert.equal(ctx.tuManager_({id:'c',token:'wrong'}).ok,false);ctx.usageOwner_({operation:'usageRevoke',params:{id:'c'}});assert.equal(ctx.tuManager_({id:'c',token}).ok,false);
 console.log('PASS: tracks, dates, token rejection, retries, time bounds, reports, restricted monitor and revocation.');

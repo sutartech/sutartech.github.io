@@ -11,5 +11,6 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  boxes()[0].click();assert(w.document.getElementById('rosterCount').textContent.includes('1 selected'));assert(w.document.getElementById('rosterCount').textContent.includes('unsaved'));
  w.document.getElementById('saveCurrentTesters').click();await flush();assert.equal(requests.filter(p=>p.operation==='usageRoster').at(-1).params.emails,'one@example.test');assert.equal(w.document.querySelectorAll('#matrix .tester-email').length,1);assert(w.document.getElementById('usageTotals').textContent.startsWith('1 current testers'));
  w.document.getElementById('showInactive').click();assert.equal(w.document.querySelectorAll('#matrix .tester-email').length,2);
+ w.document.getElementById('rosterEmails').value='two@example.test';w.document.getElementById('rosterEmailsForm').dispatchEvent(new w.Event('submit',{cancelable:true,bubbles:true}));await flush();assert.equal(requests.filter(p=>p.operation==='usageRoster').at(-1).params.emails,'one@example.test\ntwo@example.test','Adding an email keeps the selected tester');
  assert.equal(report.testers.length,2,'Unticked tester history retained');dom.window.close();console.log('PASS roster UI: inactive defaults, explicit selection, save, current-only grid and optional history.');
 })().catch(e=>{console.error(e);process.exitCode=1});

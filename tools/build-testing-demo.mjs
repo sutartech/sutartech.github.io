@@ -2,7 +2,7 @@
 import {readFileSync,writeFileSync} from 'node:fs';
 const page=readFileSync('admin/testing/register.html','utf8');
 const dates=Array.from({length:14},(_,i)=>'2026-12-'+String(i+1).padStart(2,'0'));
-const campaigns=[{id:'demo-internal',name:'MyTrip · Internal preview',track:'internal',app:'mytrip',start:dates[0],days:14},{id:'demo-closed',name:'MyTrip · Closed preview',track:'closed',app:'mytrip',start:dates[0],days:14}];
+const campaigns=[{id:'demo-review',name:'MyTrip · Private Review preview',track:'private-review',app:'mytrip',start:dates[0],days:14},{id:'demo-internal',name:'MyTrip · Internal preview',track:'internal',app:'mytrip',start:dates[0],days:14},{id:'demo-closed',name:'MyTrip · Closed preview',track:'closed',app:'mytrip',start:dates[0],days:14}];
 const testers=Array.from({length:5},(_,i)=>{
  const days=dates.slice(0,10).filter((_,day)=>i===0||(i+day)%4!==0),seconds=90+i*30;
  return {id:'demo-'+i,name:'Tester '+(i+1),email:'email'+(i+1)+'@example.com',active:true,link:'Preview only; no live tester link',appLink:'Preview only; no live app link',checks:Object.fromEntries(days.map(date=>[date,true])),openedDates:Object.fromEntries(days.map(date=>[date,true])),activeSeconds:Object.fromEntries(days.map(date=>[date,seconds])),usage:Object.fromEntries(days.map(date=>[date,[{feature:'expenses',seconds,time:'11:00:00',firstAt:date+'T05:30:00Z',lastAt:date+'T05:32:00Z'}]])),totalSeconds:days.length*seconds,lastUsed:days.at(-1)+'T05:32:00Z'};

@@ -2,7 +2,7 @@
 function tuRoster_(id){const raw=tmProps_().getProperty('TU_ROSTER_'+id);return raw?JSON.parse(raw):[]}
 function tuActive_(tester){return tuRoster_(tester[1]).includes(tester[0])}
 function tuCandidates_(email,app,track){
- const today=tmToday_(),campaigns=tmCampaigns_().filter(c=>{const meta=tuMeta_(c);return meta.app===app&&(!track||track==='any'||meta.track===track)&&tmDates_(c.start,c.days).includes(today)});
+ const today=tmToday_(),campaigns=tmCampaigns_().filter(c=>{const meta=tuMeta_(c);return ['internal','closed'].includes(meta.track)&&meta.app===app&&(!track||track==='any'||meta.track===track)&&tmDates_(c.start,c.days).includes(today)});
  return tmRows_('TM_Testers').filter(t=>t[3].toLowerCase()===email&&tuActive_(t)&&campaigns.some(c=>c.id===t[1]));
 }
 function tuSaveRoster_(p){
