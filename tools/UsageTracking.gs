@@ -40,6 +40,7 @@ function tuClient_(p){
  try{
   const tester=tmTester_(p.token);if(!tuActive_(tester))throw Error('You are not selected for the current test. Contact the coordinator.');
   const c=tmCampaign_(tester[1]),meta=tuMeta_(c),today=tmToday_();
+  if(!['internal','closed'].includes(meta.track))throw Error('This is a private review register. Ask the coordinator to select you for Internal or Closed testing.');
   if(!meta.app||meta.app!==p.app)throw Error('Use your personal app link.');
   const open=tmDates_(c.start,c.days).includes(today);
   if(p.action==='usageStatus')return st_json_({ok:true,service:'usage',version:2,name:tester[2],campaign:c.name,track:meta.track,date:today,open});
@@ -73,7 +74,7 @@ function usageOwner_(req){
  if(op==='usageOverview')return tuOverview_();
  if(op==='create')return tmLock_(()=>{
   const name=tmText_(p.name,80),start=String(p.start||''),days=Number(p.days),track=String(p.track||'');
-  if(!name||!tmValidDate_(start)||!['internal','closed'].includes(track)||!Number.isInteger(days)||days<(track==='closed'?14:1)||days>60)throw Error('Choose Internal (1–60 days) or Closed (14–60 days), a name and start date.');
+  if(!name||!tmValidDate_(start)||!['private-review','internal','closed'].includes(track)||!Number.isInteger(days)||days<(track==='closed'?14:1)||days>60)throw Error('Choose Private Review or Internal (1–60 days), or Closed (14–60 days), a name and start date.');
   const id=tmId_();tmAppend_('TM_Campaigns',[id,name,start,days]);tmProps_().setProperty('TU_TRACK_'+id,track);
   return {ok:true,result:{id}};
  });
