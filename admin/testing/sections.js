@@ -25,9 +25,13 @@
  }
  const heading=document.createElement('div');heading.id='testingSectionHeading';heading.hidden=true;
  heading.innerHTML='<a id="backToTestingSections" href="register.html">← All three sections</a><h2 id="testingSectionTitle"></h2><p id="testingSectionDescription"></p>';
+ const tabs=document.createElement('nav');tabs.id='testingSectionTabs';tabs.className='testing-section-tabs';tabs.setAttribute('aria-label','Testing sections');tabs.hidden=true;
+ for(const [id,section]of Object.entries(definitions)){const link=document.createElement('a');link.href='?section='+id;link.dataset.testingMode=id;link.textContent=section.title;link.onclick=e=>{e.preventDefault();run(()=>enter(id))};tabs.append(link)}
  const empty=document.createElement('div');empty.id='testingSectionEmpty';empty.className='card';empty.hidden=true;
- admin.append(nav,hub,heading,empty,workspace);
+ admin.append(nav,hub,tabs,heading,empty,workspace);
  const blocks={toolbar:$('campaign').closest('.row'),progress:$('matrix').closest('.card'),add:$('addForm').closest('.card'),create:$('newForm').closest('.card'),feedback:$('feedbackTable').closest('.card'),reminders:$('settingsForm').closest('.card')};
+ $('lastSync').after($('stats'));$('currentTesters').after(blocks.add);blocks.progress.after($('usageControls'));
+ const addReviewer=button('Add reviewer',()=>{reviewAdding=!reviewAdding;apply();if(reviewAdding)$('name').focus()});addReviewer.id='addReviewerButton';addReviewer.setAttribute('aria-controls','addReviewerForm');blocks.add.id='addReviewerForm';$('currentTesters').querySelector('.people-actions').append(addReviewer);
  blocks.progress.id='testingProgress';blocks.create.id='createTestingCampaign';
  blocks.toolbar.classList.add('section-campaign-picker');
  const newCampaign=button('New campaign',()=>{creating=true;apply();$('appName').focus()});newCampaign.id='newTestingCampaign';newCampaign.setAttribute('aria-controls',blocks.create.id);blocks.toolbar.append(newCampaign);
@@ -39,13 +43,16 @@
  $('usageControls').querySelector('h2').textContent='Usage summary';
  $('reviewAdmin').querySelector('h2').textContent='Private review schedule';
  blocks.add.querySelector('h2').textContent='Add reviewer';
+ blocks.add.querySelector('button').textContent='Add reviewer';blocks.add.querySelector('p').textContent='The reviewer and their private feedback link belong to this campaign.';
  blocks.feedback.querySelector('h2').textContent='Other saved feedback';
  $('appTools').querySelector('h2').textContent='App connection';
  $('appTools').querySelector('p').textContent='Selected testers verify their email once in the app. Later openings and active time are recorded automatically.';
  $('bulk').hidden=true;
  const originalRender=render;
  const stored=new URLSearchParams(location.search).get('section');let mode=definitions[stored]?stored:'',epoch=0;
- let campaigns=[],adapting=false,creating=false;
+ let campaigns=[],adapting=false,creating=false,reviewAdding=false;
+ const busy=document.createElement('span');busy.id='testingBusy';busy.className='testing-busy';busy.hidden=true;busy.textContent='Working…';busy.setAttribute('role','status');actions.prepend(busy);
+ const beforeRun=run;let pending=0;run=async function(fn){pending++;busy.hidden=false;workspace.setAttribute('aria-busy','true');try{return await beforeRun(fn)}finally{pending--;if(!pending){busy.hidden=true;workspace.setAttribute('aria-busy','false')}}};
  const names={'private-review':'MyTrip – Private Review',internal:'MyTrip – Internal Testing',closed:'MyTrip – Closed Testing'};
  const days={'private-review':14,internal:7,closed:14};
  const isPrivate=c=>c&&!['internal','closed'].includes(c.track);
@@ -67,7 +74,8 @@
  }
  function apply(){
   document.body.dataset.testingSection=mode||'home';
-  show(hub,!mode);show(heading,!!mode);show(workspace,!!mode);summaries();
+  show(hub,!mode);show(tabs,!!mode);show(heading,!!mode);show(workspace,!!mode);summaries();
+  for(const link of tabs.querySelectorAll('a')){if(link.dataset.testingMode===mode)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current')}
   if(!mode){empty.hidden=true;return}
   $('testingSectionTitle').textContent=definitions[mode].title;$('testingSectionDescription').textContent=definitions[mode].description;
   const available=eligible(campaigns),selected=currentMatches()&&available.some(c=>c.id===data?.campaign?.id),privateReview=mode==='private-review';
@@ -78,9 +86,9 @@
   const shortName=privateReview?'Private Review':mode==='internal'?'Internal':'Closed';
   newCampaign.textContent='New '+shortName+' campaign';newCampaign.setAttribute('aria-expanded',String(creating||!selected));
   show($('stats'),selected);show($('lastSync'),selected);show(blocks.progress,selected);
-  show($('usageControls'),!privateReview&&selected);show($('currentTesters'),!privateReview&&selected);
+  show($('usageControls'),!privateReview&&selected);show($('currentTesters'),selected);show(addReviewer,privateReview);addReviewer.setAttribute('aria-expanded',String(reviewAdding));
   show($('appTools'),!privateReview&&selected);show($('reviewAdmin'),privateReview&&selected);
-  show(blocks.add,privateReview&&selected);show(blocks.create,creating||!selected);show(cancelCreate,selected);
+  show(blocks.add,privateReview&&selected&&reviewAdding);show(blocks.create,creating||!selected);show(cancelCreate,selected);
   show(blocks.feedback,false);show(blocks.reminders,false);show($('unmatched'),false);
   show($('missing'),!privateReview&&selected);show($('csv'),!privateReview&&selected);show($('shuffle'),!privateReview&&selected);
   $('showInactive').closest('label').hidden=privateReview;
@@ -104,14 +112,14 @@
   if(request!==epoch||mode!==requestedMode)return;
   const available=eligible(fresh.campaigns),wanted=available.find(c=>c.id===id)||available.find(c=>c.id===$('campaign').value)||available.find(c=>c.id===fresh.campaign?.id)||available[0];
   if(mode&&wanted&&fresh.campaign?.id!==wanted.id){fresh=await rpc('admin',{key,id:wanted.id});if(request!==epoch||mode!==requestedMode)return}
-  if(fresh.campaign?.id!==data?.campaign?.id){$('emails').value='';trackerStart=0;$('testerSearch').value='';$('trackerPending').checked=false}
+  if(fresh.campaign?.id!==data?.campaign?.id){reviewAdding=false;$('emails').value='';trackerStart=0;$('testerSearch').value='';$('trackerPending').checked=false}
   data=fresh;campaigns=fresh.campaigns;$('login').hidden=true;admin.hidden=false;viewSettings();render();
  };
  render=function(quiet=false){const start=creating?$('start').value:'';viewSettings();originalRender(quiet);if(start)$('start').value=start;campaigns=data?.campaigns||campaigns;apply();if(mode&&!currentMatches()&&eligible(campaigns).length&&!adapting){adapting=true;Promise.resolve().then(()=>run(()=>load())).finally(()=>{adapting=false})}};
  $('newForm').onsubmit=e=>{e.preventDefault();run(async()=>{const r=await rpc('create',{name:$('appName').value,start:$('start').value,days:Number($('days').value),track:mode});creating=false;await load(r.id);msg(definitions[mode].title+' campaign created. '+(mode==='private-review'?'Add your reviewers below.':'Add and select testers below.'))})};
  async function enter(next,push=true){
   if(mode){names[mode]=$('appName').value;days[mode]=Number($('days').value)}
-  mode=definitions[next]?next:'';creating=false;++epoch;if(data)data=Object.assign({},data);
+  mode=definitions[next]?next:'';creating=false;reviewAdding=false;++epoch;if(data)data=Object.assign({},data);
   if(push){const url=new URL(location.href);mode?url.searchParams.set('section',mode):url.searchParams.delete('section');history.pushState(null,'',url.pathname+url.search)}
   if(mode){$('appName').value=names[mode];$('days').value=days[mode]}
   viewSettings();apply();if(!mode){$('backToTestingSections').blur();return}
