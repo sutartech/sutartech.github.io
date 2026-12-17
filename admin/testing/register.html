@@ -230,7 +230,7 @@ $('jpg').onclick=()=>exportRegister(false);
 $('printGrid').onclick=()=>exportRegister(true);
 
 let syncing=false;
-function testingEditing(){return Boolean(document.activeElement?.closest('#currentTesters, #addReviewerForm, #createTestingCampaign, #connect')||$('testerDeleteDialog')?.open)}
+function testingEditing(){const focused=document.activeElement;return Boolean((focused?.matches('input,textarea,select')&&focused.closest('#currentTesters, #addReviewerForm, #createTestingCampaign, #connect'))||$('testerDeleteDialog')?.open)}
 setInterval(async()=>{
  if(syncing||!data||document.hidden||$('admin').hidden||$('refresh').disabled||$('trackerDetail').open||testingEditing())return;
  const old=data;syncing=true;
