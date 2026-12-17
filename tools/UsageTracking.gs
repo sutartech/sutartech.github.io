@@ -19,11 +19,13 @@ function tuReport_(report){
  Object.assign(report.campaign,tuMeta_(report.campaign));
  const rows=tuRows_().filter(r=>r[1]===report.campaign.id),dates=new Set(report.dates);
  for(const t of report.testers){
-  t.activeSeconds={};t.lastUsed='';t.totalSeconds=0;
+  t.active=tuActive_([t.id,report.campaign.id]);t.openedDates={};t.activeSeconds={};t.lastUsed='';t.totalSeconds=0;
   const own=rows.filter(r=>r[0]===t.id&&dates.has(r[2]));
   // Existing section-selection evidence is retained separately.
   t.legacyUsage=t.usage||{};t.usage={};
   for(const r of own){
+   t.openedDates[r[2]]=true;
+   if(r[7]>t.lastUsed)t.lastUsed=r[7];
    const seconds=Math.max(0,Number(r[5])||0);if(!seconds)continue;
    t.activeSeconds[r[2]]=(t.activeSeconds[r[2]]||0)+seconds;t.totalSeconds+=seconds;
    if(r[7]>t.lastUsed)t.lastUsed=r[7];
@@ -36,7 +38,8 @@ function tuReport_(report){
 }
 function tuClient_(p){
  try{
-  const tester=tmTester_(p.token),c=tmCampaign_(tester[1]),meta=tuMeta_(c),today=tmToday_();
+  const tester=tmTester_(p.token);if(!tuActive_(tester))throw Error('You are not selected for the current test. Contact the coordinator.');
+  const c=tmCampaign_(tester[1]),meta=tuMeta_(c),today=tmToday_();
   if(!meta.app||meta.app!==p.app)throw Error('Use your personal app link.');
   const open=tmDates_(c.start,c.days).includes(today);
   if(p.action==='usageStatus')return st_json_({ok:true,service:'usage',version:2,name:tester[2],campaign:c.name,track:meta.track,date:today,open});
@@ -66,6 +69,8 @@ function tuClient_(p){
 }
 function usageOwner_(req){
  const p=req.params||{},op=req.operation;
+ if(op==='usageRoster')return tuSaveRoster_(p);
+ if(op==='usageOverview')return tuOverview_();
  if(op==='create')return tmLock_(()=>{
   const name=tmText_(p.name,80),start=String(p.start||''),days=Number(p.days),track=String(p.track||'');
   if(!name||!tmValidDate_(start)||!['internal','closed'].includes(track)||!Number.isInteger(days)||days<(track==='closed'?14:1)||days>60)throw Error('Choose Internal (1–60 days) or Closed (14–60 days), a name and start date.');
@@ -93,6 +98,6 @@ function tuManager_(p){
   const c=tmCampaign_(p.id),grant=JSON.parse(tmProps_().getProperty('TU_MANAGER_'+c.id)||'null');
   if(!grant||grant.expires<Date.now()||!p.token||grant.hash!==st_hash_(String(p.token),'usage-manager'))throw Error('Monitor link expired or revoked. Ask the owner for a new link.');
   const report=tuReport_(testingApi('admin',{id:c.id,key:tmOwnerGrant_}));
-  return st_json_({ok:true,service:'usageMonitor',campaign:report.campaign,dates:report.dates,today:report.today,testers:report.testers.map(t=>({id:t.id,name:t.name,email:t.email,activeSeconds:t.activeSeconds,totalSeconds:t.totalSeconds,lastUsed:t.lastUsed,usage:t.usage}))});
+  return st_json_({ok:true,service:'usageMonitor',campaign:report.campaign,dates:report.dates,today:report.today,testers:report.testers.filter(t=>t.active).map(t=>({id:t.id,name:t.name,email:t.email,openedDates:t.openedDates,activeSeconds:t.activeSeconds,totalSeconds:t.totalSeconds,lastUsed:t.lastUsed,usage:t.usage}))});
  }catch(e){return st_json_({ok:false,service:'usageMonitor',error:String(e.message||'Monitor unavailable.')})}
 }

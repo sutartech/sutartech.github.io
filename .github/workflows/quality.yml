@@ -21,6 +21,11 @@ jobs:
       - run: node tests/quality.mjs
       - run: node tests/testing-routing.mjs
       - run: node tests/usage-tracking.mjs
+      - run: node tests/tester-enrollment.mjs
+      - run: npm install --prefix "$RUNNER_TEMP/testing-dom" jsdom@26 --ignore-scripts --no-audit --no-fund
+      - run: node tests/current-testers-dom.cjs
+        env:
+          NODE_PATH: ${{ runner.temp }}/testing-dom/node_modules
       - run: node tests/testing-launcher.mjs
       - run: node tests/testing-tracker.mjs
   browser:

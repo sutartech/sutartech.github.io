@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+(async()=>{
+ const {JSDOM}=require('jsdom'),root=path.join(__dirname,'..'),html=fs.readFileSync(path.join(root,'admin/testing/register.html'),'utf8');
+ const dom=new JSDOM(html,{url:'https://sutartech.github.io/admin/testing/register.html',runScripts:'outside-only'}),w=dom.window;
+ const report={usageVersion:2,activityVersion:2,registerTools:true,inbox:[],campaigns:[{id:'c',name:'Current test',app:'mytrip',track:'closed',start:'2026-12-17',days:14}],campaign:{id:'c',name:'Current test',app:'mytrip',track:'closed',start:'2026-12-17',days:14},dates:Array.from({length:14},(_,i)=>'2026-12-'+(17+i)),today:'2026-12-17',settings:{email:'',enabled:false},daily:{app:'mytrip',url:'https://sutartech.github.io/MyTrip/'},testers:['one','two'].map((name,i)=>({id:'t'+i,name,email:name+'@example.test',active:false,checks:{},usage:{},activeSeconds:{},openedDates:{},totalSeconds:0})),feedback:[],reviews:{days:[],rows:[],testers:[],pending:0,average:null}};
+ const requests=[];w.API={token:()=> 'owner',call:async(action,p)=>{requests.push(p);if(p.operation==='usageRoster'){report.testers.forEach(t=>t.active=p.params.emails.includes(t.email));return {result:{active:report.testers.filter(t=>t.active).length}}}return {result:structuredClone(report)}},logout(){}};
+ w.matchMedia=()=>({matches:false,addEventListener(){}});w.setInterval=()=>1;w.HTMLDialogElement.prototype.showModal=function(){this.open=true};w.HTMLDialogElement.prototype.close=function(){this.open=false};
+ const ctx=dom.getInternalVMContext();for(const s of w.document.querySelectorAll('script:not([src])'))vm.runInContext(s.textContent,ctx);for(const name of ['usage-register.js','current-testers.js'])vm.runInContext(fs.readFileSync(path.join(root,'admin/testing',name),'utf8'),ctx);
+ const flush=async()=>{for(let i=0;i<100;i++)await Promise.resolve()};await flush();
+ const boxes=()=>[...w.document.querySelectorAll('#rosterRows input[type=checkbox]')];assert.equal(boxes().length,2);assert(boxes().every(c=>!c.checked));assert.equal(w.document.querySelectorAll('#matrix .tester-email').length,0);
+ boxes()[0].click();assert(w.document.getElementById('rosterCount').textContent.includes('1 selected'));assert(w.document.getElementById('rosterCount').textContent.includes('unsaved'));
+ w.document.getElementById('saveCurrentTesters').click();await flush();assert.equal(requests.filter(p=>p.operation==='usageRoster').at(-1).params.emails,'one@example.test');assert.equal(w.document.querySelectorAll('#matrix .tester-email').length,1);assert(w.document.getElementById('usageTotals').textContent.startsWith('1 current testers'));
+ w.document.getElementById('showInactive').click();assert.equal(w.document.querySelectorAll('#matrix .tester-email').length,2);
+ assert.equal(report.testers.length,2,'Unticked tester history retained');dom.window.close();console.log('PASS roster UI: inactive defaults, explicit selection, save, current-only grid and optional history.');
+})().catch(e=>{console.error(e);process.exitCode=1});

@@ -1,3 +1,13 @@
+# Current testers and one-time verification (V12.1)
+
+In the owner register, tick current tester emails under **Select current testers** and click **Save current testers**. Old saved emails start inactive; no old history is deleted. Optional email-list entry adds missing people and makes only the pasted list current.
+
+The MyTrip testing entry asks for tester email and consent once. **Send verification code** sends a code only on the tester’s request, and only to a selected, active tester in a campaign scheduled today. Verify the code to connect this device. If several campaigns match, the tester chooses one after verification. Later app openings reconnect automatically while consent and access remain valid. No daily feedback submission is needed, and the removed dashboard feedback buttons are not used. A private tester link remains an alternative.
+
+Current testers can be deselected at any time. They stop recording new usage and disappear from current totals; **Show inactive history** reveals past records. Main admin also shows current tester counts, today’s openings and active minutes. The app cannot read Play Store account identity or establish production eligibility. The one-time email verifies control of an address, not enrollment in Google Play.
+
+OTP challenges expire after ten minutes, allow five incorrect attempts, are rate-limited, and are invalidated after successful use. Codes are stored as salted hashes in script cache. No email is sent merely by opening the app.
+
 # Automatic app testing usage
 
 The owner register is `/admin/testing/register.html`. Select an app and Internal or Closed testing. Create separate campaigns for the two tracks; Internal accepts 1–60 days and Closed accepts 14–60 days. Existing campaigns keep their records and require the owner to choose a track.

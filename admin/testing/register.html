@@ -235,4 +235,4 @@ setInterval(async()=>{
  const old=data;syncing=true;
  try{const latest=await rpc('admin',{key,id:old.campaign?.id});if(data===old&&latest.campaign?.id===old.campaign?.id){data=latest;render(true)}}catch(e){$('lastSync').textContent='Refresh failed. '+e.message}finally{syncing=false}
 },60000);
-</script><script src="usage-register.js?v=12"></script></body></html>
+</script><script src="usage-register.js?v=12"></script><script src="current-testers.js?v=12.1"></script></body></html>
