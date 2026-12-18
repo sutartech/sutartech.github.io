@@ -36,3 +36,7 @@ for(const [name,route] of routes){
   }
  }
 }
+
+for(const width of [360,1440])test('public publication review · '+width,async({page})=>{
+ const {openPublicEditor}=await import('./public-editor-fixture.mjs');await page.setViewportSize({width,height:900});await page.emulateMedia({reducedMotion:'reduce'});await openPublicEditor(page);await page.locator('[data-public-row="0"] textarea').fill('A clearer description.\nA second readable line.');await page.getByRole('button',{name:'Review & publish',exact:true}).click();await expect(page.locator('#publicReviewDialog')).toBeVisible();mkdirSync('quality-artifacts',{recursive:true});await page.screenshot({path:'quality-artifacts/public-review-'+width+'.png',fullPage:true,animations:'disabled'});await page.addScriptTag({path:axePath});const violations=await page.evaluate(async()=>{const r=await axe.run(document.querySelector('#publicReviewDialog'),{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}});return r.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)}))});expect(violations).toEqual([]);
+});

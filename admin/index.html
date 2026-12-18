@@ -77,18 +77,22 @@
 
 <script src="/assets/api.js?v=11.1"></script>
 <script src="/assets/common.js"></script>
-<script src="/assets/home-copy.js"></script><script src="/assets/public-draft.js"></script><script>
+<link rel="stylesheet" href="/assets/public-review.css?v=1"><script src="/assets/public-review.js?v=1"></script><script src="/assets/home-copy.js"></script><script src="/assets/public-draft.js"></script><script>
 var esc = ST.esc;
-var publicSection='products',publicSearch='',publicUndo=null,publicBaseline=null;
+var publicSection='products',publicSearch='',publicUndo=null,publicBaseline=null,publicSavedPage=null;
 function publicLinkSnapshot(links){return JSON.stringify(links.map(l=>[l.label,l.url]));}
 function canManageDraft(){return S.me?.role==='owner'&&S.editing==='innovations'&&S.view==='dash'&&S.page&&!S.publicationPending;}
 function homepageEditor(){var v=STHomeCopy.read(S.page.links);return '<div class="homepage-editor">'+STHomeCopy.keys.map(function(k){return '<label for="copy-'+k+'">'+({tagline:'Tagline',headline:'Headline, first line',emphasis:'Headline, second line',intro:'Short introduction'}[k])+'</label><input class="in" id="copy-'+k+'" data-home-copy="'+k+'" maxlength="'+STHomeCopy.limits[k]+'" value="'+esc(v[k])+'">';}).join('')+'<p class="public-editor-note">Blank fields use the original wording. Your edits appear on the public homepage only after Publish.</p><button class="btn" data-act="resetHomepage">Restore original wording</button></div>';}
 function backupControls(){return canManageDraft()?'<div class="draft-actions"><button class="btn" data-act="draftExport">Export encrypted draft</button><button class="btn" data-act="draftImport">Recover draft</button></div>':'';}
 function editHomepage(key,value){if(!canManageDraft()||!STHomeCopy.keys.includes(key))return;var values=STHomeCopy.read(S.page.links);values[key]=value.replace(/\|/g,' ').trim().slice(0,STHomeCopy.limits[key]);S.page.links=S.page.links.filter(l=>!STHomeCopy.isCopy(l)).concat(STHomeCopy.rows(values));publicUndo=null;S.dirty++;S.publish='draft';paintPreview();paintChip();}
 function clearPublicTools(){publicSearch='';publicUndo=null;}
-function publicTools(){return '<div class="public-tools"><label for="publicSearch">Find entries</label><div class="public-tools-row"><input id="publicSearch" class="in sm" type="search" placeholder="Search names, descriptions or URLs" value="'+esc(publicSearch)+'"><button class="btn" data-act="clearPublicSearch">Clear</button><button class="btn" data-act="undoPublicRemove" '+(!publicUndo?'disabled':'')+'>Undo removal</button></div><p id="publicResult" role="status" class="public-editor-note"></p></div>';}
+function publicTools(){return '<div class="public-tools"><label for="publicSearch">Find entries</label><div class="public-tools-row"><input id="publicSearch" class="in sm" type="search" placeholder="Search names, descriptions or URLs" value="'+esc(publicSearch)+'"><button class="btn" data-act="clearPublicSearch">Clear</button><button class="btn" data-act="undoPublicRemove" '+(!publicUndo?'disabled':'')+'>Undo removal</button></div><p id="publicResult" role="status" class="public-editor-note"></p><p id="publicValidationSummary" role="status" class="public-validation-summary"></p></div>';}
 function filterPublicEntries(){var q=$('#publicSearch'),status=$('#publicResult');if(!q||!status||!S.page)return;var words=q.value.trim().toLowerCase().split(/\s+/).filter(Boolean),count=0,total=0;document.querySelectorAll('[data-public-row]').forEach(function(row){var l=S.page.links[+row.dataset.publicRow];if(!l)return;total++;var hay=(l.label+' '+l.url).toLowerCase(),show=words.every(function(w){return hay.includes(w);});row.hidden=!show;if(show)count++;});status.textContent=count+' of '+total+' entries';}
-function publicIssues(){var issues=[],seen=new Set();S.page.links.forEach(function(l,i){var p=productParts(l.label),name=p[1].trim(),kind=publicKind(l);if(kind==='homepage'){if(!STHomeCopy.keys.includes(name)||l.url!==STHomeCopy.url||!p[2].trim()||p[2].length>STHomeCopy.limits[name])issues.push('Invalid homepage text: '+name);}try{var u=new URL(l.url);if(u.protocol!=='https:'||u.username||u.password)throw Error();if(!name)issues.push(publicLabel(kind)+' entry '+(i+1)+': name required');var k=JSON.stringify([kind,name.toLowerCase(),u.href]);if(seen.has(k))issues.push('Duplicate entry: '+(name||'Untitled'));seen.add(k);}catch(e){issues.push(publicLabel(kind)+' entry '+(i+1)+': valid HTTPS address required');}});return issues;}
+function publicIssueDetails(){var issues=[],seen=new Set(),positions={};S.page.links.forEach(function(l,i){var p=productParts(l.label),name=p[1].trim(),kind=publicKind(l);positions[kind]=(positions[kind]||0)+1;var issue=function(message,field){issues.push({index:i,section:kind,key:name,field:field,message:publicLabel(kind)+' entry '+positions[kind]+': '+message});};if(kind==='homepage'){if(!STHomeCopy.keys.includes(name)||l.url!==STHomeCopy.url||!p[2].trim()||p[2].length>STHomeCopy.limits[name])issue('check the homepage text','home');}if(!name)issue('enter a name','name');try{var u=new URL(l.url);if(u.protocol!=='https:'||u.username||u.password)throw Error();var k=JSON.stringify([kind,name.toLowerCase(),u.href]);if(seen.has(k))issue('duplicate of '+(name||'an untitled entry'),'name');seen.add(k);}catch(e){issue('enter a valid HTTPS website address','url');}});return issues;}
+function publicIssues(){return publicIssueDetails().map(function(x){return x.message;});}
+function paintPublicFields(){if(S.editing!=='innovations'||!S.page||S.view!=='dash')return;var issues=publicIssueDetails(),summary=$('#publicValidationSummary'),byIndex=new Map();issues.forEach(function(issue){if(!byIndex.has(issue.index))byIndex.set(issue.index,[]);byIndex.get(issue.index).push(issue);});if(summary){summary.textContent=issues.length?issues.length+' formatting issue'+(issues.length===1?'':'s')+' to fix before publication.':'No formatting issues found.';summary.classList.toggle('has-issues',!!issues.length);}document.querySelectorAll('[data-public-row]').forEach(function(row){var index=+row.dataset.publicRow,list=byIndex.get(index)||[],feedback=row.querySelector('.public-row-feedback');row.querySelectorAll('[aria-invalid]').forEach(function(f){f.removeAttribute('aria-invalid');f.removeAttribute('aria-describedby');});if(!list.length){if(feedback)feedback.remove();return;}if(!feedback){feedback=document.createElement('p');feedback.className='public-row-feedback';feedback.id='public-entry-issues-'+index;row.append(feedback);}feedback.textContent=list.map(function(x){return x.message;}).join(' · ');list.forEach(function(issue){var field=row.querySelector(issue.field==='url'?'[data-bind$=".url"]':'[data-product="name"]');if(field){field.setAttribute('aria-invalid','true');field.setAttribute('aria-describedby',feedback.id);}});});}
+function locatePublicIssue(issue){publicSection=issue.section;publicSearch='';S.tab='links';render();var field=issue.section==='homepage'?document.getElementById('copy-'+issue.key):document.querySelector('[data-public-row="'+issue.index+'"] '+(issue.field==='url'?'[data-bind$=".url"]':'[data-product="name"]'));if(!field)field=document.querySelector('#panel input');if(field){field.scrollIntoView({block:'center',behavior:'instant'});field.focus({preventScroll:true});}}
+
 function publicKind(l){var c=productParts(l.label)[0].trim();return c==='Homepage text'?'homepage':c==='Public contact'?'contacts':c==='Public announcement'?'notices':'products';}
 function publicLabel(kind){return {products:'Creations',notices:'Announcements',contacts:'Contact',homepage:'Homepage'}[kind];}
 function publicTabs(links){return '<div class="public-editor-tabs" role="group" aria-label="Public content sections">'+['products','notices','contacts','homepage'].map(function(k){return '<button class="btn" data-act="publicSection" data-kind="'+k+'" aria-pressed="'+String(publicSection===k)+'">'+publicLabel(k)+(k==='homepage'?'':' <span>'+links.filter(function(l){return publicKind(l)===k;}).length+'</span>')+'</button>';}).join('')+'</div>';}
@@ -121,7 +125,7 @@ function set(path, val) {
 }
 function slugify(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9-]/g, ''); }
 function productParts(raw) { var a=String(raw||'').split(' | '); return a.length===1 ? ['General',a[0],''] : [a.shift(),a.shift(),a.join(' | ')]; }
-function productFields(l,i){ var p=productParts(l.label),kind=publicKind(l); return '<div class="product-editor-fields">'+(kind==='products'?'<label>Category<input class="in sm" data-product="category" data-index="'+i+'" value="'+esc(p[0])+'" maxlength="60"></label>':'')+'<label>'+(kind==='products'?'Creation name':kind==='contacts'?'Contact label':'Announcement title')+'<input class="in sm" data-product="name" data-index="'+i+'" value="'+esc(p[1])+'" maxlength="100"></label><label class="product-description">Short description<input class="in sm" data-product="description" data-index="'+i+'" value="'+esc(p[2])+'" maxlength="300"></label></div>'; }
+function productFields(l,i){ var p=productParts(l.label),kind=publicKind(l); return '<div class="product-editor-fields">'+(kind==='products'?'<label>Category<input class="in sm" data-product="category" data-index="'+i+'" value="'+esc(p[0])+'" maxlength="60"></label>':'')+'<label>'+(kind==='products'?'Creation name':kind==='contacts'?'Contact label':'Announcement title')+'<input class="in sm" data-product="name" data-index="'+i+'" value="'+esc(p[1])+'" maxlength="100"></label><label class="product-description">Description<textarea class="in sm" data-product="description" data-index="'+i+'" maxlength="300" rows="2">'+esc(p[2])+'</textarea></label></div>'; }
 function isOwnerEditingOther() { return S.me.role === 'owner' && S.editing !== S.me.slug; }
 
 /* ------------------------------------------------------------- rendering */
@@ -156,7 +160,7 @@ function dashHtml() {
   +     '<img src="/in/icon.svg" width="29" height="29" alt="" style="border-radius:8px;flex-shrink:0">'
   +     '<span style="font-size:14.5px;font-weight:600;white-space:nowrap">SutarTech</span>'
   +     '<span style="color:#DCD1C0">/</span>'
-  +     '<a href="/' + esc(S.editing) + '/" target="_blank" rel="noopener noreferrer" style="font-family:\'JetBrains Mono\',monospace;font-size:12.5px;white-space:nowrap">' + esc(window.location.host) + '/' + esc(S.editing) + '</a>'
+  +     '<a href="' + (S.editing==='innovations'?'/':'/'+esc(S.editing)+'/') + '" target="_blank" rel="noopener noreferrer" style="font-family:\'JetBrains Mono\',monospace;font-size:12.5px;white-space:nowrap">' + esc(window.location.host) + (S.editing==='innovations'?'':'/'+esc(S.editing)) + '</a>'
   +     (isOwnerEditingOther() ? '<span class="pill" style="background:#FBF1DF;color:#6E4C08">editing as owner</span>' : '')
   +   '</div>'
   +   '<div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap">'
@@ -165,10 +169,10 @@ function dashHtml() {
   +       '<span style="font-family:\'JetBrains Mono\',monospace;font-size:11px;padding:1px 5px;border-radius:5px;background:#fff;border:1px solid #E8DFD1">⌘K</span></button>'
   +     '<button class="btn" data-act="copy">Copy link</button><button class="btn" id="previewToggle" data-act="previewToggle" aria-controls="prev" aria-expanded="true">Hide preview</button><button class="btn" id="compactToggle" data-act="compactToggle" aria-pressed="false">Compact view</button>'
   +     (S.me.role === 'owner' ? '<button class="btn" data-act="owner">Owner console</button>' : '')
-  +     '<button class="btn p" data-act="publish">Publish</button>'
+  +     '<button class="btn p" data-act="publish">'+(S.editing==='innovations'?'Review &amp; publish':'Publish')+'</button>'
   +     '<button class="btn q" data-act="logout">Sign out</button>'
   +   '</div>'
-  + '</div>'
+  + '<p id="publicationMessage" role="status" class="publication-message" hidden></p></div>'
 
   + '<div style="display:flex;flex-wrap:wrap;align-items:stretch">'
   +   '<div id="side" style="flex:0 0 228px;min-width:200px;padding:20px 14px;border-right:1px solid #E8DFD1;'
@@ -196,7 +200,7 @@ function dashHtml() {
   +   'padding:22px 24px 40px;display:flex;flex-direction:column;align-items:center;gap:14px;position:sticky;top:57px;align-self:flex-start">'
   +     '<div style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px">'
   +       '<span style="font-family:\'JetBrains Mono\',monospace;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#6B6157">live preview</span>'
-  +       '<a class="btn" href="/' + esc(S.editing) + '/" target="_blank" rel="noopener noreferrer" style="padding:5px 10px;font-size:11.5px;border-radius:999px">Open page</a>'
+  +       '<a class="btn" href="'+(S.editing==='innovations'?'/in/':'/'+esc(S.editing)+'/')+'" target="_blank" rel="noopener noreferrer" style="padding:5px 10px;font-size:11.5px;border-radius:999px">'+(S.editing==='innovations'?'Open published catalogue':'Open page')+'</a>'
   +     '</div>'
   +     '<div class="ph"><div id="phone"></div></div>'
   +   '</div>'
@@ -280,7 +284,7 @@ function panelHtml() {
         +   '<button data-act="moveLink" data-i="' + i + '" data-d="1" data-to="'+next+'" aria-label="Move entry later" '+(next<0?'disabled':'')+' style="' + ar(next>=0) + '">↓</button></div>'
         + '<div style="flex:1 1 240px;min-width:200px;display:flex;flex-direction:column;gap:7px">'
         +   (S.editing === 'innovations' ? productFields(l,i) : '<input class="in sm" data-bind="links.' + i + '.label" value="' + esc(l.label || '') + '" placeholder="Label" aria-label="Link label" style="font-weight:500">')
-        +   '<input class="in sm mono" data-bind="links.' + i + '.url" value="' + esc(l.url || '') + '" placeholder="https://" aria-label="Public or member link URL"></div>'
+        +   (publicMode?'<label class="public-url-label">Website address (HTTPS)':'')+'<input class="in sm mono" data-bind="links.' + i + '.url" value="' + esc(l.url || '') + '" placeholder="https://" aria-label="'+(publicMode?'Public website address':'Public or member link URL')+'">'+(publicMode?'</label>':'')+'</div>'
         + '<div style="display:flex;align-items:center;gap:12px;flex-shrink:0">'
         +   '<div style="text-align:right"><div style="font-family:\'JetBrains Mono\',monospace;font-size:14px;font-weight:500">' + (l.taps || 0) + '</div>'
         +   '<div style="font-size:10.5px;color:#6B6157">taps</div></div>'
@@ -438,16 +442,16 @@ function paintChip() {
   var c = $('#chip'); if (!c) return;
   var map = {
     live:      ['Live', '#E7F2EA', '#2E7D4F', '#1F5638'],
-    draft:     [S.dirty + ' unpublished ' + (S.dirty === 1 ? 'change' : 'changes'), '#FBF1DF', '#B07B10', '#6E4C08'],
+    draft:     [S.editing==='innovations'?'Draft · unpublished changes':S.dirty + ' unpublished ' + (S.dirty === 1 ? 'change' : 'changes'), '#FBF1DF', '#B07B10', '#6E4C08'],
     deploying: ['Publishing…', '#F0E9F9', '#5B3FB8', '#3A2580']
   }[S.publish];
   c.style.background = map[1];
   c.style.color = map[3];
   c.innerHTML = '<span class="dot" style="background:' + map[2] + '"></span>' + map[0];
-  var bar = $('#depBar'); if (bar) bar.style.display = S.publish === 'deploying' ? 'block' : 'none';
+  var bar = $('#depBar'); if (bar) bar.style.display = S.publish === 'deploying' ? 'block' : 'none';paintPublicFields();
 }
 
-function repaintPanel() { var el = $('#panel'); if (el) el.innerHTML = panelHtml(); paintPreview(); filterPublicEntries(); }
+function repaintPanel() { var el = $('#panel'); if (el) el.innerHTML = panelHtml(); paintPreview(); filterPublicEntries(); paintPublicFields(); }
 
 /* ----------------------------------------------------------------- actions */
 var ACT = {
@@ -466,7 +470,7 @@ var ACT = {
   logout: function () { if(S.publicationPending)return toast('Publication is in progress.'); STMediaStudio.close(); STPublicDraft.close(); if(S.dirty&&!confirm('Sign out and discard unpublished changes?'))return; ++memberRequest; clearPublicTools(); API.logout(); S.view = 'login'; S.page = null; S.me = null; S.members = []; S.editing = null; S.dirty = 0; closePal(); render(); },
   pal: openPal,
   copy: function () {
-    var url = new URL('/' + encodeURIComponent(S.editing) + '/', window.location.origin).href;
+    var url = new URL(S.editing==='innovations'?'/':'/' + encodeURIComponent(S.editing) + '/', window.location.origin).href;
     (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject())
       .then(function () { toast('Link copied'); })
       .catch(function () { toast(url); });
@@ -536,29 +540,31 @@ var ACT = {
   }
 };
 
-function publish() {
+function publicationPatch(page){return JSON.parse(JSON.stringify({profile:page.profile,pages:page.pages.map(function(p){return {path:p.path,title:p.title,live:p.live,body:p.body||''};}),links:page.links.map(function(l){return {label:l.label,url:l.url,taps:l.taps||0};}),channels:page.channels.map(function(c){return {network:c.network,handle:c.handle,followers:c.followers,show:c.show};})}));}
+function publish(){
+ if(!S.me||!S.page||S.view!=='dash'||S.publicationPending||S.publish==='deploying')return;
+ if(S.editing!=='innovations')return sendPublication();
+ var after=publicationPatch(S.page);if(publicSavedPage&&!STPublicReview.compare(publicSavedPage,after).changed){S.dirty=0;S.publish='live';paintChip();}var page=S.page,token=API.token(),dirty=S.dirty;
+ STPublicReview.open({before:publicSavedPage,after:after,issues:publicIssueDetails(),valid:function(){return !!S.me&&S.page===page&&S.editing==='innovations'&&S.view==='dash'&&API.token()===token&&S.dirty===dirty&&!S.publicationPending;},locate:locatePublicIssue,publish:sendPublication});
+}
+function publicationMessage(text,error){var msg=$('#publicationMessage');if(msg){msg.hidden=!text;msg.textContent=text;msg.className='publication-message'+(error?' publication-error':'');}}
+function sendPublication() {
   if (!S.me || !S.page || S.view !== 'dash' || S.publicationPending || S.publish === 'deploying') return;
-  if(S.editing==='innovations'){var issues=publicIssues();if(issues.length){alert('Resolve these issues before publishing:\n\n'+issues.slice(0,12).join('\n')+(issues.length>12?'\n… and '+(issues.length-12)+' more.':''));return;}var counts=['products','notices','contacts','homepage'].map(function(k){return publicLabel(k)+': '+S.page.links.filter(function(l){return publicKind(l)===k;}).length;}).join('\n');if(!confirm('Publish public content?\n\n'+counts+'\n\nAll entries will be visible to visitors. Confirm that no confidential or personal information is included.'))return;}
-  S.publish = 'deploying'; S.publicationPending=true; paintChip(); var publishedSlug=S.editing, publishedPage=S.page, publishedToken=API.token(), publishedDirty=S.dirty;
-  var patch = {
-    profile: S.page.profile,
-    pages: S.page.pages.map(function (p) { return { path: p.path, title: p.title, live: p.live, body: p.body || '' }; }),
-    links: S.page.links.map(function (l) { return { label: l.label, url: l.url, taps: l.taps || 0 }; }),
-    channels: S.page.channels.map(function (c) { return { network: c.network, handle: c.handle, followers: c.followers, show: c.show }; })
-  };
+  S.publish = 'deploying'; S.publicationPending=true; publicationMessage('Publishing your changes…');paintChip(); var publishedSlug=S.editing, publishedPage=S.page, publishedToken=API.token(), publishedDirty=S.dirty;
+  var patch = publicationPatch(S.page);
   var action = isOwnerEditingOther() ? 'adminSave' : 'savePage';
   API.call(action, { slug: S.editing, patch: patch }).then(function (d) {
     if(API.token()!==publishedToken || S.editing!==publishedSlug || S.page!==publishedPage || S.view!=='dash')return;
     S.publicationPending=false;
-    if(publishedSlug==='innovations')publicBaseline=publicLinkSnapshot(d.page.links);
-    if(S.dirty!==publishedDirty){S.publish='draft';paintChip();toast('Earlier changes published. Newer edits remain unpublished.');return;}
+    if(publishedSlug==='innovations'){publicBaseline=publicLinkSnapshot(d.page.links);publicSavedPage=publicationPatch(d.page);}
+    if(S.dirty!==publishedDirty){S.publish='draft';publicationMessage('Earlier changes published. Newer edits remain in this draft.');paintChip();toast('Earlier changes published. Newer edits remain unpublished.');return;}
     S.page = d.page; clearPublicTools(); S.dirty = 0; S.publish = 'live';
     try { localStorage.removeItem('pg_' + S.editing); } catch (e) {}
-    repaintPanel(); paintChip();
-    toast('Published to /' + S.editing);
+    repaintPanel(); paintChip();publicationMessage(S.editing==='innovations'?'Public website updated.':'Page published.');
+    toast(S.editing==='innovations'?'Public website updated.':'Published to /' + S.editing);
   }).catch(function (e) {
     if(API.token()!==publishedToken||S.editing!==publishedSlug||S.page!==publishedPage)return;
-    S.publicationPending=false;S.publish = 'draft'; paintChip(); toast(e.message);
+    S.publicationPending=false;S.publish = 'draft';publicationMessage('Could not publish: '+e.message+'. Your draft is kept.',true); paintChip(); toast(e.message);
   });
 }
 
@@ -572,7 +578,7 @@ function openMember(slug, tab) {
   toast('Loading /' + slug + '…');
   req.then(function (d) {
     if(!S.me||API.token()!==requestToken||requestSeq!==memberRequest)return;
-    clearPublicTools(); S.page = d.page; publicBaseline=slug==='innovations'?publicLinkSnapshot(d.page.links):null; S.editing = slug; S.tab = tab || 'profile';
+    clearPublicTools(); S.page = d.page; publicBaseline=slug==='innovations'?publicLinkSnapshot(d.page.links):null;publicSavedPage=slug==='innovations'?publicationPatch(d.page):null; S.editing = slug; S.tab = tab || 'profile';
     S.dirty = 0; S.publish = 'live'; S.view = 'dash';
     render();
   }).catch(function (e) { toast(e.message); });
@@ -661,7 +667,7 @@ document.addEventListener('submit', function (e) {
   var btn = $('#loginBtn'), err = $('#loginErr');
   btn.disabled = true; btn.textContent = 'Signing in…'; err.style.display = 'none';
   API.login($('#uid').value.trim(), $('#pw').value).then(function (d) {
-    S.me = d.me; S.page = d.page; S.editing = d.me.slug;
+    S.me = d.me; S.page = d.page; S.editing = d.me.slug;publicSavedPage=S.editing==='innovations'?publicationPatch(d.page):null;publicBaseline=S.editing==='innovations'?publicLinkSnapshot(d.page.links):null;
     if (new URLSearchParams(location.search).get('next') === 'workspace') { location.replace('/workspace/'); return; }
     S.view = 'dash'; S.tab = 'profile'; S.dirty = 0; S.publish = 'live';
     if (d.me.role === 'owner') { render(); loadOwner(); } else render();
@@ -673,7 +679,7 @@ document.addEventListener('submit', function (e) {
 });
 
 document.addEventListener('keydown', function (e) {
-  var mod = e.metaKey || e.ctrlKey;
+  var mod = e.metaKey || e.ctrlKey;if($('#publicReviewDialog')){if(mod&&['s','k'].includes(e.key.toLowerCase()))e.preventDefault();return;}
   if (mod && e.key.toLowerCase() === 'k') { e.preventDefault(); return $('#pal').classList.contains('show') ? closePal() : openPal(); }
   if (e.key === 'Escape') return closePal();
   if (mod && e.key.toLowerCase() === 's' && S.view === 'dash') { e.preventDefault(); return publish(); }
@@ -694,7 +700,7 @@ addEventListener('beforeunload', function (e) {
   if (!me || !API.token()) return render();
   S.me = me; S.editing = me.slug;
   API.call('getPage', {}).then(function (d) {
-    S.page = d.page; S.view = 'dash';
+    S.page = d.page;publicSavedPage=S.editing==='innovations'?publicationPatch(d.page):null;publicBaseline=S.editing==='innovations'?publicLinkSnapshot(d.page.links):null; S.view = 'dash';
     if (me.role === 'owner') { API.call('listMembers', {}).then(function (r) { S.members = r.members; S.view = 'owner'; render(); }).catch(function () { render(); toast('Owner console unavailable'); }); } else render();
   }).catch(function () { API.logout(); render(); });
 })();
