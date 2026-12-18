@@ -140,3 +140,41 @@ test('testing tracker preview supports email search, status details and mobile d
  await expect(page.locator('#rosterSelection')).toBeHidden();
  expect(errors).toEqual([]);
 });
+
+test('owner overview navigation, monitoring choices and member controls fit mobile',async({page})=>{
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.addInitScript(()=>{sessionStorage.setItem('st_token','synthetic-owner-token');sessionStorage.setItem('st_me',JSON.stringify({slug:'owner',role:'owner',name:'Synthetic owner'}))});
+ const monitoring={'private-review':false,internal:false,closed:true};let overviewCalls=0;
+ await page.route('https://script.google.com/**',async r=>{
+  let p={};try{p=JSON.parse(r.request().postData()||'{}')}catch{}
+  let d={ok:true,page:{slug:'owner',profile:{name:'Owner',theme:'cream'},pages:[],links:[],channels:[]}};
+  if(p.action==='listMembers')d={ok:true,members:[{slug:'innovations',userId:'innovations',name:'Public catalogue',visits:4,pages:2,channels:1,status:'active'},{slug:'sample',userId:'sample',name:'Sample member',visits:1,pages:1,channels:0,status:'paused'}]};
+  if(p.action==='testingOwner'){
+   if(p.operation==='monitoringSet')monitoring[p.params.section]=p.params.enabled;
+   if(p.operation==='usageOverview')overviewCalls++;
+   d={ok:true,result:{today:'2026-12-18',monitoring:{...monitoring},campaigns:[{id:'i',name:'Internal sample',track:'internal',currentTesters:6,openedToday:2,secondsToday:185},{id:'c',name:'Closed sample',track:'closed',currentTesters:12,openedToday:5,secondsToday:660}]}};
+  }
+  await r.fulfill({json:d,headers:{'access-control-allow-origin':'*'}});
+ });
+ await page.goto(base+'/admin/');
+ await expect(page.getByRole('heading',{name:'Your daily overview'})).toBeVisible();
+ await expect(page.locator('.owner-stats')).toContainText('5Visits, 30 days');
+ await expect(page.locator('.owner-nav a')).toHaveCount(5);
+ await expect(page.locator('.testing-table tbody tr')).toHaveCount(2);
+ await expect(page.locator('.testing-table tbody tr').first()).toContainText('Off');
+ await page.getByRole('switch',{name:'Internal Testing monitoring',exact:true}).click();
+ await expect(page.getByRole('switch',{name:'Internal Testing monitoring',exact:true})).toHaveAttribute('aria-checked','true');
+ await expect(page.locator('.testing-table tbody tr').first()).toContainText('On');
+ expect(overviewCalls).toBe(2);
+ await expect(page.getByRole('link',{name:'Open MyTrip ↗',exact:true})).toHaveAttribute('href','/MyTrip/');
+ await page.getByRole('link',{name:'Settings',exact:true}).click();
+ await expect(page).toHaveURL(/#owner-settings$/);
+ await page.locator('#memberSearch').fill('Sample member');await expect(page.locator('.member-entry:visible')).toHaveCount(1);
+ await expect(page.getByRole('button',{name:'Reactivate',exact:true})).toBeVisible();
+ await page.locator('#memberSearch').fill('');
+ for(const width of [320,360,768,1440]){await page.setViewportSize({width,height:900});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();}
+ await page.getByRole('link',{name:'Applications',exact:true}).click();await expect(page).toHaveURL(/#owner-applications$/);
+ await page.getByRole('button',{name:'Compact view',exact:true}).click();await expect(page.locator('body')).toHaveClass(/console-compact/);
+ await page.getByRole('button',{name:'Sign out',exact:true}).click();await expect(page.locator('#loginBtn')).toBeVisible();await expect(page.locator('.owner-panel')).toHaveCount(0);
+ expect(errors).toEqual([]);
+});

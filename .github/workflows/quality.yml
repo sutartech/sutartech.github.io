@@ -25,6 +25,9 @@ jobs:
       - run: node tests/tester-enrollment.mjs
       - run: node tests/testing-separation.mjs
       - run: npm install --prefix "$RUNNER_TEMP/testing-dom" jsdom@26 --ignore-scripts --no-audit --no-fund
+      - run: node tests/owner-overview-dom.cjs
+        env:
+          NODE_PATH: ${{ runner.temp }}/testing-dom/node_modules
       - run: node tests/current-testers-dom.cjs
         env:
           NODE_PATH: ${{ runner.temp }}/testing-dom/node_modules

@@ -212,7 +212,7 @@ function panelHtml() {
 
   if (S.tab === 'profile') {
     return '<div class="panel" style="max-width:620px">'
-    + h2('Profile', 'Saved to your rows in the profile sheet.')
+    + h2('Profile', 'Update the details shown on your personal page.')
     + '<div class="card" style="padding:22px;display:flex;flex-direction:column;gap:17px">'
     +   '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">'
     +     '<div><label class="lab">Display name</label><input class="in" data-bind="profile.name" value="' + esc(pf.name || '') + '"></div>'
@@ -366,30 +366,31 @@ function panelHtml() {
 function ownerHtml() {
   var m = S.members, maxV = Math.max.apply(null, m.map(function (x) { return x.visits; }).concat([1]));
   var stat = function (v, l) {
-    return '<div class="card" style="padding:17px 18px"><div style="font-family:Newsreader,Georgia,serif;font-size:28px;line-height:1">' + v + '</div>'
-      + '<div style="font-size:12px;color:#5C544B;margin-top:6px">' + l + '</div></div>';
+    return '<div class="card owner-stat"><strong>' + v + '</strong><span>' + l + '</span></div>';
   };
   return ''
-  + '<div style="padding:22px 20px 40px;max-width:1260px;margin:0 auto" class="panel owner-panel">'
-  + '<div style="display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;margin-bottom:24px">'
-  +   '<div><div class="console-kicker">SUTARTECH · ADMINISTRATION</div><h2 style="font-size:27px;margin-bottom:3px">SutarTech Control Centre</h2>'
-  +   '<p style="margin:0;font-size:13.5px;color:#6B6157">' + m.length + ' member ' + (m.length === 1 ? 'page' : 'pages') + ' under one repo.</p></div>'
-  +   '<div style="display:flex;gap:9px;flex-wrap:wrap"><button class="btn" id="compactToggle" data-act="compactToggle" aria-pressed="false">Compact view</button><button class="btn" data-act="mine">My page</button>'
-  +   '<button class="btn q" data-act="logout">Sign out</button></div></div>'
-  + '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:14px">'
-  +   stat(m.length, 'Members')
-  +   stat(m.reduce(function (a, x) { return a + x.visits; }, 0), 'Visits, 30 days')
-  +   stat(m.reduce(function (a, x) { return a + x.pages; }, 0), 'Live pages')
-  +   stat(m.reduce(function (a, x) { return a + x.channels; }, 0), 'Channels linked')
+  + '<div class="panel owner-panel">'
+  + '<header class="owner-header" id="owner-overview"><div><div class="console-kicker">SUTARTECH · ADMINISTRATION</div><h2>Your daily overview</h2><p>Manage your applications, testing and public website from one place.</p></div>'
+  + '<div class="owner-actions"><button class="btn" id="compactToggle" data-act="compactToggle" aria-pressed="false">Compact view</button><button class="btn" data-act="mine">My page</button><button class="btn q" data-act="logout">Sign out</button></div></header>'
+  + '<nav class="owner-nav" aria-label="Admin sections"><a href="#owner-overview">Overview</a><a href="#owner-applications">Applications</a><a href="#ownerTestingUsage">Testing</a><a href="#owner-public">Public Website</a><a href="#owner-settings">Settings</a></nav>'
+  + '<div class="owner-stats">'
+  + stat(m.length, 'Members')
+  + stat(m.reduce(function (a, x) { return a + (Number(x.visits) || 0); }, 0), 'Visits, 30 days')
+  + stat(m.reduce(function (a, x) { return a + (Number(x.pages) || 0); }, 0), 'Live pages')
+  + stat(m.reduce(function (a, x) { return a + (Number(x.channels) || 0); }, 0), 'Channels linked')
   + '</div>'
-  + '<div class="card" style="padding:18px;margin-bottom:16px"><h3 style="font-size:21px;margin-bottom:7px">Public innovations catalogue</h3><p style="font-size:13px;line-height:1.6;margin:0 0 12px">Publish only approved public project links in the dedicated innovations member page. Never add private dashboard URLs here.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="/in/" target="_blank" rel="noopener">View public showcase</a><button class="btn" data-act="mediaStudio">Prepare product media</button>'
-  + (m.some(function(u){return u.slug === 'innovations';}) ? '<button class="btn p" data-act="openCatalogue">Manage public content</button>' : '<button class="btn p" data-act="prepareShowcase">Set up catalogue</button>') + '</div></div>'
-  + '<div class="card" style="padding:14px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center"><a class="btn p" href="/workspace/">Open application workspace</a><a class="btn" href="/admin/testing/register.html">App Testing Manager</a><a class="btn" href="/in/updates/">Release history</a><a class="btn" href="https://github.com/sutartech/sutartech.github.io/actions" target="_blank" rel="noopener noreferrer">System checks</a></div>'
-  + '<section class="card" id="ownerTestingUsage" style="padding:18px;margin-bottom:14px;overflow:auto">Current app testing usage</section>'
+  + '<section class="owner-section" id="owner-applications" aria-labelledby="owner-app-title"><div class="owner-section-heading"><div><h3 id="owner-app-title">Applications</h3><p>Open your daily tools or organise your saved application links.</p></div></div>'
+  + '<div class="owner-app-grid"><article class="card owner-app"><span class="owner-app-icon" aria-hidden="true">↗</span><h4>MyTrip</h4><p>Open the trip planner for expenses, itineraries and settlements.</p><a class="btn p" href="/MyTrip/" target="_blank" rel="noopener">Open MyTrip ↗</a></article>'
+  + '<article class="card owner-app"><span class="owner-app-icon" aria-hidden="true">▦</span><h4>Application workspace</h4><p>Find your saved apps, favourites, recent links and backups.</p><a class="btn" href="/workspace/">Open application workspace</a></article>'
+  + '<article class="card owner-app"><span class="owner-app-icon" aria-hidden="true">◈</span><h4>Published creations</h4><p>See the products and tools available on your public website.</p><a class="btn" href="/in/" target="_blank" rel="noopener">View public showcase ↗</a></article></div></section>'
+  + '<section class="card owner-section" id="ownerTestingUsage" aria-label="Testing activity"><p role="status">Loading current tester usage…</p></section>'
+  + '<section class="card owner-section owner-public" id="owner-public" aria-labelledby="owner-public-title"><div class="owner-section-heading"><div><h3 id="owner-public-title">Public Website</h3><p>Manage creations, announcements, contact details and homepage text.</p></div><a class="btn" href="/" target="_blank" rel="noopener">View website ↗</a></div><p class="owner-note">Publish approved public links only. Keep private dashboard links in your application workspace.</p><div class="owner-actions"><button class="btn" data-act="mediaStudio">Prepare product media</button>'
+  + (m.some(function(u){return u.slug === 'innovations';}) ? '<button class="btn p" data-act="openCatalogue">Manage public content</button>' : '<button class="btn p" data-act="prepareShowcase">Set up catalogue</button>') + '</div></section>'
+  + '<section class="owner-section" id="owner-settings" aria-labelledby="owner-settings-title"><div class="owner-section-heading"><div><h3 id="owner-settings-title">Settings &amp; members</h3><p>Manage member access and check website updates.</p></div><div class="owner-actions"><a class="btn" href="/in/updates/">Release history</a><a class="btn" href="https://github.com/sutartech/sutartech.github.io/actions" target="_blank" rel="noopener noreferrer">System checks ↗</a></div></div>'
   + '<div class="card" style="overflow:hidden">'
   +   '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid #EFE7DA">'
   +     '<span style="font-size:14px;font-weight:600">Members</span>'
-  +     '<span style="font-family:\'JetBrains Mono\',monospace;font-size:11px;color:#5C544B">users sheet</span></div>'
+  +     '<span style="font-family:\'JetBrains Mono\',monospace;font-size:11px;color:#5C544B">Member access</span></div>'
   + '<div style="padding:12px 18px;display:flex;gap:8px;flex-wrap:wrap"><input class="in" id="memberSearch" aria-label="Search members" placeholder="Search name or user ID…" style="flex:1 1 180px;width:auto"><select class="in" id="memberStatus" aria-label="Filter members by status" style="width:auto"><option value="">All statuses</option><option value="active">Active</option><option value="invited">Invited</option><option value="paused">Paused</option></select></div><div id="memberResult" role="status" style="padding:0 18px 8px;font-size:12px;color:#52637a"></div>'
   +   m.map(function (u) {
         var sp = u.status === 'active' ? 'background:#E7F2EA;color:#1F5638'
@@ -410,14 +411,14 @@ function ownerHtml() {
   + '</div>'
   + '<div class="card" style="padding:20px;margin-top:16px;max-width:460px">'
   +   '<div style="font-size:14px;font-weight:600;margin-bottom:4px">Invite a member</div>'
-  +   '<div style="font-size:12.5px;line-height:1.55;color:#5C544B;margin-bottom:16px">Creates the member account and home page. Public member routes use the existing fallback.</div>'
+  +   '<div style="font-size:12.5px;line-height:1.55;color:#5C544B;margin-bottom:16px">Create an account and a personal home page for a new member.</div>'
   +   '<div style="display:flex;flex-direction:column;gap:12px">'
   +     '<div><label class="lab">Name</label><input class="in" id="invName" placeholder="Meera Sutar"></div>'
   +     '<div><label class="lab">Slug / user id</label><input class="in mono" id="invSlug" placeholder="meera"></div>'
   +     '<button class="btn p" data-act="invite" style="align-self:flex-start">Create account</button>'
   +   '</div>'
   +   '<div id="invOut" style="display:none;margin-top:14px;padding:12px 14px;background:#F0E9F9;border-radius:11px;font-size:12.5px;line-height:1.6"></div>'
-  + '</div></div>';
+  + '</div></section></div>';
 }
 
 /* ------------------------------------------------------- partial repaints */
@@ -698,5 +699,5 @@ addEventListener('beforeunload', function (e) {
   }).catch(function () { API.logout(); render(); });
 })();
 </script>
-<script src="/assets/media-studio.js"></script><link rel="stylesheet" href="/assets/testing-monitoring.css?v=1"><script src="/assets/testing-monitoring.js?v=1" defer></script><script src="/assets/testing-overview.js?v=12.3" defer></script></body>
+<link rel="stylesheet" href="/assets/owner-overview.css?v=1"><script src="/assets/media-studio.js"></script><link rel="stylesheet" href="/assets/testing-monitoring.css?v=1"><script src="/assets/testing-monitoring.js?v=1" defer></script><script src="/assets/testing-overview.js?v=12.4" defer></script></body>
 </html>
