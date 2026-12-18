@@ -2,7 +2,7 @@ import {readFileSync,readdirSync,statSync,existsSync} from 'node:fs';
 import {join,resolve,dirname} from 'node:path';
 import {Script} from 'node:vm';
 import assert from 'node:assert/strict';
-const root=process.cwd(), required=['index.html','admin/index.html','in/index.html','workspace/index.html','404.html','assets/api.js','assets/common.js','assets/workspace.js','assets/workspace.css'];
+const root=process.cwd(), required=['in/product/index.html','assets/product-page.js','assets/product-links.js','assets/product-page.css','index.html','admin/index.html','in/index.html','workspace/index.html','404.html','assets/api.js','assets/common.js','assets/workspace.js','assets/workspace.css'];
 for(const path of required)assert(existsSync(join(root,path)),'Missing '+path);
 function walk(dir){return readdirSync(dir).flatMap(name=>{if(name.startsWith('.')||name==='node_modules')return [];const p=join(dir,name);return statSync(p).isDirectory()?walk(p):[p]})}
 let scripts=0,pages=0,links=0;
@@ -34,3 +34,5 @@ assert(ws.includes("API.call('getPage',{})"),'Workspace session verification mis
 console.log('PASS: '+pages+' HTML pages, '+scripts+' script syntax checks, '+links+' local references; privacy boundary assertions passed.');
 
 const media=JSON.parse(readFileSync(join(root,'in/media/catalogue.json'),'utf8'));assert(media.version===1&&Array.isArray(media.products),'Invalid media manifest');for(const product of media.products){const u=new URL(product.url);assert(u.protocol==='https:'&&!u.username&&!u.password,'Invalid public product URL');assert(Array.isArray(product.screenshots)&&product.screenshots.length<=6,'Invalid screenshot list');for(const shot of product.screenshots){assert(/^\/in\/media\/[a-z0-9][a-z0-9_-]*\.(?:png|jpe?g|webp|avif)$/i.test(shot.src),'Only approved repository-local raster screenshots');assert(typeof shot.alt==='string'&&shot.alt.trim(),'Screenshot alt text required');assert(Number.isInteger(shot.width)&&Number.isInteger(shot.height)&&shot.width>0&&shot.height>0&&shot.width<=4096&&shot.height<=4096,'Invalid screenshot dimensions');assert(existsSync(join(root,shot.src.slice(1))),'Missing screenshot '+shot.src);assert(statSync(join(root,shot.src.slice(1))).size<=350*1024,'Screenshot exceeds 350 KiB budget');}}
+
+const productCode=readFileSync(join(root,'assets/product-page.js'),'utf8');assert(productCode.includes("API.publicPage('innovations')"),'Product details must use the public catalogue');assert(!productCode.includes('API.call(')&&!productCode.includes('st_vault_v1_'),'Product details must stay separate from private workspace data');

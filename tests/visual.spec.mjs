@@ -3,7 +3,7 @@ import {createRequire} from 'node:module';
 import {mkdirSync,writeFileSync} from 'node:fs';
 const require=createRequire(import.meta.url);
 const axePath=require.resolve('axe-core/axe.min.js');
-const routes=[["home","/"],["catalogue","/in/"],["about","/in/about/"],["help","/in/help/"],["demo","/in/demo/"],["labs","/in/labs/"],["status","/in/status/"],["privacy","/in/privacy/"],["updates","/in/updates/"],["sign-in","/admin/"],["workspace-gate","/workspace/"]];
+const routes=[["product","/in/product/?app=https%3A%2F%2Fexample.com%2Ftravel"],["home","/"],["catalogue","/in/"],["about","/in/about/"],["help","/in/help/"],["demo","/in/demo/"],["labs","/in/labs/"],["status","/in/status/"],["privacy","/in/privacy/"],["updates","/in/updates/"],["sign-in","/admin/"],["workspace-gate","/workspace/"]];
 const base='http://127.0.0.1:4173';
 test.use({reducedMotion:'reduce',serviceWorkers:'block'});
 for(const [name,route] of routes){
@@ -15,6 +15,7 @@ for(const [name,route] of routes){
     await page.route('https://script.google.com/**',r=>r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({ok:true,page:{links:[{label:'Travel | Example creation | Synthetic public catalogue entry',url:'https://example.com/travel'},{label:'Productivity | Sample notes | Synthetic public catalogue entry',url:'https://example.com/notes'}]}})}));
     await page.route('https://fonts.googleapis.com/**',r=>r.fulfill({status:200,contentType:'text/css',body:''}));
     const response=await page.goto(base+route);expect(response.status()).toBe(200);
+    if(name==='product'){await expect(page.locator('#productTitle')).toHaveText('Example creation');await expect(page.locator('#productArticle')).toBeVisible();}
     if(name==='catalogue')await expect(page.locator('#grid article')).toHaveCount(2);
     if(name==='home')await expect(page.locator('#homeProjects article')).toHaveCount(2);
     if(name==='sign-in')await expect(page.locator('#loginBtn')).toBeVisible();
