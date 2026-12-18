@@ -105,6 +105,7 @@ test('testing tracker preview supports email search, status details and mobile d
  await page.setViewportSize({width:1280,height:900});
  await page.goto(base+'/admin/testing/demo.html');
  await expect(page.locator('.testing-section-card')).toHaveCount(3);
+ await expect(page.locator('#testingMonitoring [role=switch]')).toHaveCount(3);
  await page.locator('[data-testing-section=closed]').click();
  await expect(page.locator('#testingSectionTitle')).toHaveText('Closed Testing');
  await expect(page.locator('#reviewAdmin')).toBeHidden();

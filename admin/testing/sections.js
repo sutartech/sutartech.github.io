@@ -28,7 +28,7 @@
  const tabs=document.createElement('nav');tabs.id='testingSectionTabs';tabs.className='testing-section-tabs';tabs.setAttribute('aria-label','Testing sections');tabs.hidden=true;
  for(const [id,section]of Object.entries(definitions)){const link=document.createElement('a');link.href='?section='+id;link.dataset.testingMode=id;link.textContent=section.title;link.onclick=e=>{e.preventDefault();run(()=>enter(id))};tabs.append(link)}
  const empty=document.createElement('div');empty.id='testingSectionEmpty';empty.className='card';empty.hidden=true;
- admin.append(nav,hub,tabs,heading,empty,workspace);
+ const monitoring=document.createElement('section');monitoring.id='testingMonitoring';admin.append(nav,monitoring,hub,tabs,heading,empty,workspace);
  const blocks={toolbar:$('campaign').closest('.row'),progress:$('matrix').closest('.card'),add:$('addForm').closest('.card'),create:$('newForm').closest('.card'),feedback:$('feedbackTable').closest('.card'),reminders:$('settingsForm').closest('.card')};
  $('lastSync').after($('stats'));$('currentTesters').after(blocks.add);blocks.progress.after($('usageControls'));
  const addReviewer=button('Add reviewer',()=>{reviewAdding=!reviewAdding;apply();if(reviewAdding)$('name').focus()});addReviewer.id='addReviewerButton';addReviewer.setAttribute('aria-controls','addReviewerForm');blocks.add.id='addReviewerForm';$('currentTesters').querySelector('.people-actions').append(addReviewer);
@@ -74,6 +74,7 @@
  }
  function apply(){
   document.body.dataset.testingSection=mode||'home';
+  renderTestingMonitoring(monitoring,data?.monitoring,async(section,enabled)=>{await rpc('monitoringSet',{section,enabled});await load(data?.campaign?.id);msg('Monitoring '+(enabled?'on':'off')+' for '+definitions[section].title+'.')});
   show(hub,!mode);show(tabs,!!mode);show(heading,!!mode);show(workspace,!!mode);summaries();
   for(const link of tabs.querySelectorAll('a')){if(link.dataset.testingMode===mode)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current')}
   if(!mode){empty.hidden=true;return}

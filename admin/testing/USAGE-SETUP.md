@@ -1,3 +1,11 @@
+# Admin monitoring switches (V12.3)
+
+The owner admin page and Testing Manager each show **Monitoring controls** with independent On/Off switches for Private Review, Internal Testing and Closed Testing. Missing settings default to Off. Choices are saved on the server and apply to all campaigns in that section across browsers.
+
+Off rejects new private check-ins/reviews, public custom feedback, app activity and usage pulses for the section. It also prevents OTP enrollment email and optional reminders. Saved emails, selections, feedback and usage history remain available to the owner. On permits intake during valid campaign dates; usage still requires a selected tester and their own sharing consent. Sessions from before a switch transition cannot upload cumulative minutes across the paused period. A previously connected tester may need to reconnect after reactivation.
+
+The restored MyTrip front screen, no-login demo and external Google Play feedback are unchanged. These switches control the custom register, not Google Play enrollment or reviews. V12.3 is already deployed on the existing Apps Script web app URL; no setup or data migration is required.
+
 # Simple email management and scoped Delete
 
 Each section has a searchable people list, with a red **Delete** button beside every email. Private Review labels the list **Reviewers** and does not show tester selection controls. Internal and Closed show their own checkboxes, selected/not-selected badges and **Save current testers** button. Add testers keeps the current selection; Add reviewer opens the private review form.

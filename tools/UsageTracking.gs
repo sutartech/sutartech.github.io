@@ -13,7 +13,7 @@ function tuSheet_(){
 function tuRows_(){const s=tmBook_().getSheetByName('TM_Usage');return s&&s.getLastRow()>1?s.getRange(2,1,s.getLastRow()-1,TU_HEADERS.length).getDisplayValues():[]}
 function tuMeta_(c){const conf=dailyConfig_(c);return {app:conf?.app||'',url:conf?.url||'',track:tmProps_().getProperty('TU_TRACK_'+c.id)||'unspecified'}}
 function tuReport_(report){
- report.usageVersion=2;report.activityVersion=2;
+ report.usageVersion=2;report.activityVersion=2;report.monitoring=tuMonitoring_();
  report.campaigns=report.campaigns.map(c=>Object.assign(c,tuMeta_(c)));
  if(!report.campaign)return report;
  Object.assign(report.campaign,tuMeta_(report.campaign));
@@ -42,7 +42,7 @@ function tuClient_(p){
   const c=tmCampaign_(tester[1]),meta=tuMeta_(c),today=tmToday_();
   if(!['internal','closed'].includes(meta.track))throw Error('This is a private review register. Ask the coordinator to select you for Internal or Closed testing.');
   if(!meta.app||meta.app!==p.app)throw Error('Use your personal app link.');
-  const open=tmDates_(c.start,c.days).includes(today);
+  tuRequireMonitoring_(c);const open=tmDates_(c.start,c.days).includes(today);
   if(p.action==='usageStatus')return st_json_({ok:true,service:'usage',version:2,name:tester[2],campaign:c.name,track:meta.track,date:today,open});
   if(!open||p.date!==today)throw Error('Campaign dates changed. Reconnect testing.');
   if(p.consent!==true||!/^[a-zA-Z0-9_-]{16,80}$/.test(String(p.session||''))||!Array.isArray(p.entries)||p.entries.length<1||p.entries.length>20)throw Error('Invalid usage request.');
@@ -50,10 +50,12 @@ function tuClient_(p){
   if(entries.some(e=>!e||!['app','overview','expenses','people','itinerary','photos','places','experiences','checklist','print','help','demo','other'].includes(e.feature)||features.has(e.feature)||!features.add(e.feature)||!Number.isInteger(e.seconds)||e.seconds<0||e.seconds>86400))throw Error('Invalid usage values.');
   return tmLock_(()=>{
    if(tmToday_()!==today)throw Error('Date changed. Reconnect testing.');
+   if(!tuMonitoringEnabled_(c))throw Error('You are not selected while monitoring is off. Reconnect after the administrator activates this section.');
    const sheet=tuSheet_(),all=tuRows_(),now=new Date(),iso=now.toISOString();
    const own=all.filter(r=>r[0]===tester[0]&&r[1]===c.id&&r[2]===today&&r[3]===p.session);
    const first=own.length?own.reduce((a,r)=>r[6]<a?r[6]:a,own[0][6]):iso;
    const total=entries.reduce((sum,e)=>sum+e.seconds,0),oldTotal=own.reduce((sum,r)=>sum+(Number(r[5])||0),0);
+   if(own.length&&Date.parse(first)<Number(tmProps_().getProperty('TU_EPOCH_'+meta.track)||0))throw Error('You are not selected for this old monitoring session. Reconnect testing.');
    if(!own.length&&total!==0)throw Error('Start a new usage session.');
    // Limit cumulative increments to the elapsed lifetime of this server session.
    const maxSeconds=Math.max(oldTotal,Math.floor((now.getTime()-Date.parse(first))/1000)+5);
@@ -70,6 +72,7 @@ function tuClient_(p){
 }
 function usageOwner_(req){
  const p=req.params||{},op=req.operation;
+ if(op==='monitoringSet')return tuMonitoringSet_(p);
  if(op==='usageRoster')return tuSaveRoster_(p);
  if(op==='usageOverview')return tuOverview_();
  if(op==='create')return tmLock_(()=>{

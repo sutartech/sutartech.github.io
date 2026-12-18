@@ -2,7 +2,7 @@
 function tuRoster_(id){const raw=tmProps_().getProperty('TU_ROSTER_'+id);return raw?JSON.parse(raw):[]}
 function tuActive_(tester){return tuRoster_(tester[1]).includes(tester[0])}
 function tuCandidates_(email,app,track){
- const today=tmToday_(),campaigns=tmCampaigns_().filter(c=>{const meta=tuMeta_(c);return ['internal','closed'].includes(meta.track)&&meta.app===app&&(!track||track==='any'||meta.track===track)&&tmDates_(c.start,c.days).includes(today)});
+ const today=tmToday_(),campaigns=tmCampaigns_().filter(c=>{const meta=tuMeta_(c);return tuMonitoringEnabled_(c)&&['internal','closed'].includes(meta.track)&&meta.app===app&&(!track||track==='any'||meta.track===track)&&tmDates_(c.start,c.days).includes(today)});
  return tmRows_('TM_Testers').filter(t=>t[3].toLowerCase()===email&&tuActive_(t)&&campaigns.some(c=>c.id===t[1]));
 }
 function tuSaveRoster_(p){
@@ -19,7 +19,7 @@ function tuSaveRoster_(p){
 }
 function tuOverview_(){
  const today=tmToday_(),testers=tmRows_('TM_Testers'),usage=tuRows_();
- return {ok:true,result:{today,campaigns:tmCampaigns_().map(c=>{
+ return {ok:true,result:{today,monitoring:tuMonitoring_(),campaigns:tmCampaigns_().map(c=>{
   const ids=new Set(testers.filter(t=>t[1]===c.id&&tuActive_(t)).map(t=>t[0])),dates=new Set(tmDates_(c.start,c.days)),rows=usage.filter(r=>r[1]===c.id&&ids.has(r[0])&&dates.has(r[2]));
   const recent=rows.filter(r=>r[2]===today);
   return {id:c.id,name:c.name,...tuMeta_(c),currentTesters:ids.size,openedToday:new Set(recent.map(r=>r[0])).size,activeToday:new Set(recent.filter(r=>Number(r[5])>0).map(r=>r[0])).size,secondsToday:recent.reduce((n,r)=>n+(Number(r[5])||0),0),totalSeconds:rows.reduce((n,r)=>n+(Number(r[5])||0),0)};
